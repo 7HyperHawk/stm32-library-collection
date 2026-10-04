@@ -2,6 +2,8 @@
 
 ## Next Release
 
++ **[BUGFIX]** Libs, Docs: Address Copilot code review findings by storing non-blocking transfer callbacks only after a successful HAL start, removing the unreachable branch in Timer::SleepUntil(), clarifying the I2cDeviceAddress note, and fixing project naming, and README inconsistencies.
+
 + **[DOCUMENTATION]** Docs: Update copyright years to 2026.
 
 + **[ENHANCEMENT]** Crc16: Implement compile-time configurable CRC-16 calculator with predefined variants.

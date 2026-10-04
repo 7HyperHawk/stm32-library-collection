@@ -148,12 +148,8 @@ public:
      */
     void SleepUntil(std::uint32_t time_point) noexcept
     {
-        const auto current = Get();
-        if (time_point <= current){
+        if (time_point <= Get()){
             return;
-        }
-        if (time_point < current){
-            while (Get() >= current);
         }
         while (Get() < time_point);
     }

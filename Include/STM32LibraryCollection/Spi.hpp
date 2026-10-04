@@ -254,22 +254,27 @@ public:
     ) noexcept
     requires (!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
     {
-        m_receive_complete_callback.Set(
-            std::move(complete_callback)
-        );
+        HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<RxWorkingModeT, WorkingMode::Interrupt>) {
-            return (HAL_OK == HAL_SPI_Receive_IT(
+            status = HAL_SPI_Receive_IT(
                 &m_handle,
                 std::ranges::data(rx_message),
                 __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
-            ));
+            );
         } else if constexpr (std::same_as<RxWorkingModeT, WorkingMode::DMA>) {
-            return (HAL_OK == HAL_SPI_Receive_DMA(
+            status = HAL_SPI_Receive_DMA(
                 &m_handle,
                 std::ranges::data(rx_message),
                 __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
-            ));
+            );
         }
+        const bool started = (HAL_OK == status);
+        if (started){
+            m_receive_complete_callback.Set(
+                std::move(complete_callback)
+            );
+        }
+        return started;
     }
 
     /* ======================== Transmit Operations ======================== */
@@ -324,22 +329,27 @@ public:
     ) noexcept
     requires (!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
     {
-        m_transmit_complete_callback.Set(
-            std::move(complete_callback)
-        );
+        HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<TxWorkingModeT, WorkingMode::Interrupt>) {
-            return (HAL_OK == HAL_SPI_Transmit_IT(
+            status = HAL_SPI_Transmit_IT(
                 &m_handle,
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
                 __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
-            ));
+            );
         } else if constexpr (std::same_as<TxWorkingModeT, WorkingMode::DMA>) {
-            return (HAL_OK == HAL_SPI_Transmit_DMA(
+            status = HAL_SPI_Transmit_DMA(
                 &m_handle,
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
                 __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
-            ));
+            );
         }
+        const bool started = (HAL_OK == status);
+        if (started){
+            m_transmit_complete_callback.Set(
+                std::move(complete_callback)
+            );
+        }
+        return started;
     }
 
     /* ==================== Transmit-Receive Operations ==================== */
@@ -414,27 +424,32 @@ public:
     ) noexcept
     requires (!std::same_as<TxRxWorkingModeT, WorkingMode::Blocking>)
     {
-        m_transmit_receive_complete_callback.Set(
-            std::move(complete_callback)
-        );
         const auto size = __Internal::__ClampMessageLength<std::uint16_t>(
             std::min(std::ranges::size(tx_message), std::ranges::size(rx_message))
         );
+        HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<TxRxWorkingModeT, WorkingMode::Interrupt>) {
-            return (HAL_OK == HAL_SPI_TransmitReceive_IT(
+            status = HAL_SPI_TransmitReceive_IT(
                 &m_handle,
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
                 std::ranges::data(rx_message),
                 size
-            ));
+            );
         } else if constexpr (std::same_as<TxRxWorkingModeT, WorkingMode::DMA>) {
-            return (HAL_OK == HAL_SPI_TransmitReceive_DMA(
+            status = HAL_SPI_TransmitReceive_DMA(
                 &m_handle,
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
                 std::ranges::data(rx_message),
                 size
-            ));
+            );
         }
+        const bool started = (HAL_OK == status);
+        if (started){
+            m_transmit_receive_complete_callback.Set(
+                std::move(complete_callback)
+            );
+        }
+        return started;
     }
 
 private:

@@ -67,14 +67,23 @@ namespace __Internal {
  * 
  *     bool Transmit(const auto& data, CallbackT&& callback = [](){})
  *     {
+ *         // Start the transfer first; store the callback only on success so an
+ *         // ongoing operation keeps its own callback if the start fails (e.g., HAL_BUSY).
+ *         if (HAL_OK != HAL_XXX_Transmit_IT(&m_handle, data.data(), data.size())){
+ *             return false;
+ *         }
  *         m_transmit_complete_callback.Set(std::move(callback));
- *         return HAL_XXX_Transmit_IT(&m_handle, data.data(), data.size()) == HAL_OK;
+ *         return true;
  *     }
  * 
  *     bool ReceiveTo(auto& buffer, CallbackT&& callback = [](){})
  *     {
+ *         // Same pattern: start first, store callback only on success.
+ *         if (HAL_OK != HAL_XXX_Receive_IT(&m_handle, buffer.data(), buffer.size())){
+ *             return false;
+ *         }
  *         m_receive_complete_callback.Set(std::move(callback));
- *         return HAL_XXX_Receive_IT(&m_handle, buffer.data(), buffer.size()) == HAL_OK;
+ *         return true;
  *     }
  * 
  * private:

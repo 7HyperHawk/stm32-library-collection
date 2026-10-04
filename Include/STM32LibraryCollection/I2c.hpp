@@ -269,7 +269,8 @@ concept IsI2cMessage = __Internal::__IsMessage<T, std::uint8_t>;
  *
  * @note I2c class is non-copyable and non-movable.
  * @note This class operates in master mode only.
- * @note Device addresses should be 7-bit left-shifted (or 8-bit with R/W bit cleared).
+ * @note Pass the 7-bit device address from the datasheet as-is to I2cDeviceAddress;
+ *       it is left-shifted internally to form the 8-bit bus address.
  *
  * @example Usage:
  * @code {.cpp}
@@ -441,24 +442,29 @@ public:
     ) noexcept
     requires (!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
     {
-        m_master_receive_complete_callback.Set(
-            std::move(complete_callback)
-        );
+        HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<RxWorkingModeT, WorkingMode::Interrupt>) {
-            return (HAL_OK == HAL_I2C_Master_Receive_IT(
+            status = HAL_I2C_Master_Receive_IT(
                 &m_handle,
                 DeviceAddressT::value,
                 std::ranges::data(rx_message),
                 __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
-            ));
+            );
         } else if constexpr (std::same_as<RxWorkingModeT, WorkingMode::DMA>) {
-            return (HAL_OK == HAL_I2C_Master_Receive_DMA(
+            status = HAL_I2C_Master_Receive_DMA(
                 &m_handle,
                 DeviceAddressT::value,
                 std::ranges::data(rx_message),
                 __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
-            ));
+            );
         }
+        const bool started = (HAL_OK == status);
+        if (started){
+            m_master_receive_complete_callback.Set(
+                std::move(complete_callback)
+            );
+        }
+        return started;
     }
 
     /* ==================== Master Transmit Operations ==================== */
@@ -518,24 +524,29 @@ public:
     ) noexcept
     requires (!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
     {
-        m_master_transmit_complete_callback.Set(
-            std::move(complete_callback)
-        );
+        HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<TxWorkingModeT, WorkingMode::Interrupt>) {
-            return (HAL_OK == HAL_I2C_Master_Transmit_IT(
+            status = HAL_I2C_Master_Transmit_IT(
                 &m_handle,
                 DeviceAddressT::value,
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
                 __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
-            ));
+            );
         } else if constexpr (std::same_as<TxWorkingModeT, WorkingMode::DMA>) {
-            return (HAL_OK == HAL_I2C_Master_Transmit_DMA(
+            status = HAL_I2C_Master_Transmit_DMA(
                 &m_handle,
                 DeviceAddressT::value,
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
                 __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
-            ));
+            );
         }
+        const bool started = (HAL_OK == status);
+        if (started){
+            m_master_transmit_complete_callback.Set(
+                std::move(complete_callback)
+            );
+        }
+        return started;
     }
 
     /* ==================== Memory Read Operations ==================== */
@@ -601,28 +612,33 @@ public:
     ) noexcept
     requires (!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
     {
-        m_memory_receive_complete_callback.Set(
-            std::move(complete_callback)
-        );
+        HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<RxWorkingModeT, WorkingMode::Interrupt>) {
-            return (HAL_OK == HAL_I2C_Mem_Read_IT(
+            status = HAL_I2C_Mem_Read_IT(
                 &m_handle,
                 DeviceAddressT::value,
                 MemoryAddressT::address,
                 std::to_underlying(MemoryAddressT::address_size),
                 std::ranges::data(rx_message),
                 __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
-            ));
+            );
         } else if constexpr (std::same_as<RxWorkingModeT, WorkingMode::DMA>) {
-            return (HAL_OK == HAL_I2C_Mem_Read_DMA(
+            status = HAL_I2C_Mem_Read_DMA(
                 &m_handle,
                 DeviceAddressT::value,
                 MemoryAddressT::address,
                 std::to_underlying(MemoryAddressT::address_size),
                 std::ranges::data(rx_message),
                 __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
-            ));
+            );
         }
+        const bool started = (HAL_OK == status);
+        if (started){
+            m_memory_receive_complete_callback.Set(
+                std::move(complete_callback)
+            );
+        }
+        return started;
     }
 
     /* ==================== Memory Write Operations ==================== */
@@ -688,28 +704,33 @@ public:
     ) noexcept
     requires (!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
     {
-        m_memory_transmit_complete_callback.Set(
-            std::move(complete_callback)
-        );
+        HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<TxWorkingModeT, WorkingMode::Interrupt>) {
-            return (HAL_OK == HAL_I2C_Mem_Write_IT(
+            status = HAL_I2C_Mem_Write_IT(
                 &m_handle,
                 DeviceAddressT::value,
                 MemoryAddressT::address,
                 std::to_underlying(MemoryAddressT::address_size),
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
                 __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
-            ));
+            );
         } else if constexpr (std::same_as<TxWorkingModeT, WorkingMode::DMA>) {
-            return (HAL_OK == HAL_I2C_Mem_Write_DMA(
+            status = HAL_I2C_Mem_Write_DMA(
                 &m_handle,
                 DeviceAddressT::value,
                 MemoryAddressT::address,
                 std::to_underlying(MemoryAddressT::address_size),
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
                 __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
-            ));
+            );
         }
+        const bool started = (HAL_OK == status);
+        if (started){
+            m_memory_transmit_complete_callback.Set(
+                std::move(complete_callback)
+            );
+        }
+        return started;
     }
 
     /* ==================== Utility Operations ==================== */

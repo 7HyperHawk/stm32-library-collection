@@ -75,7 +75,7 @@ Useful, header-only C++ library collection for STM32 microcontrollers.
     + Add STM32 Library Collection as a submodule to your project repository by running the following command in your project directory:
 
     ```bash
-    git submodule add git@github.com:Uydutepe-Takimi/stm32-library-collection.git External/STM32LibraryCollection
+    git submodule add git@github.com:oguztoraman/stm32-library-collection.git External/STM32LibraryCollection
     ```
 
     + Initialize and update the submodule:
