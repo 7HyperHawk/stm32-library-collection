@@ -11,8 +11,8 @@
 #include <ranges>
 #include <utility>
 
-#include "Config.hpp"
-#include "__Internal/__Utility.hpp"
+#include "config.hpp"
+#include "__internal/__utility.hpp"
 
 #include "main.h"
 
@@ -45,7 +45,7 @@ enum class I2cMemoryAddressSize {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/I2c.hpp>
+ * #include <stm32_library_collection/i2c.hpp>
  *
  * using MyI2cTimeout = STM32::I2cTimeout<200>;
  * auto timeout = MyI2cTimeout::value; // timeout is 200ms.
@@ -66,7 +66,7 @@ struct I2cTimeout : __Internal::__Constant<std::uint32_t, TimeoutV> {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/I2c.hpp>
+ * #include <stm32_library_collection/i2c.hpp>
  * 
  * static_assert(STM32::IsI2cTimeout<STM32::I2cTimeout<100>>);
  * static_assert(!STM32::IsI2cTimeout<int>);
@@ -87,7 +87,7 @@ concept IsI2cTimeout =
  * 
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/I2c.hpp>
+ * #include <stm32_library_collection/i2c.hpp>
  * 
  * // BMP280 sensor at address 0x76 (from datasheet)
  * using Bmp280Address = STM32::I2cDeviceAddress<0x76>;
@@ -116,7 +116,7 @@ struct I2cDeviceAddress {
  * 
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/I2c.hpp>
+ * #include <stm32_library_collection/i2c.hpp>
  * 
  * static_assert(STM32::IsI2cDeviceAddress<STM32::I2cDeviceAddress<0x68>>); // OK
  * static_assert(!STM32::IsI2cDeviceAddress<int>);                          // Fails
@@ -138,7 +138,7 @@ concept IsI2cDeviceAddress = requires {
  * 
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/I2c.hpp>
+ * #include <stm32_library_collection/i2c.hpp>
  * 
  * // 8-bit register address (common for sensors)
  * using WhoAmIReg = STM32::I2cMemoryAddress<0x75, STM32::I2cMemoryAddressSize::Bits8>;
@@ -169,7 +169,7 @@ struct I2cMemoryAddress {
  * 
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/I2c.hpp>
+ * #include <stm32_library_collection/i2c.hpp>
  * 
  * using MyReg = STM32::I2cMemoryAddress<0x20, STM32::I2cMemoryAddressSize::Bits8>;
  * static_assert(STM32::IsI2cMemoryAddress<MyReg>);  // OK
@@ -192,7 +192,7 @@ concept IsI2cMemoryAddress =
  * 
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/I2c.hpp>
+ * #include <stm32_library_collection/i2c.hpp>
  * 
  * // Check device with 5 attempts
  * bool ready = i2c.IsDeviceReady<Bmp280Address, I2cTimeout<100>, I2cMaxAttempts<5>>();
@@ -214,7 +214,7 @@ struct I2cMaxAttempts : __Internal::__Constant<std::size_t, AttemptsV> {
  * 
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/I2c.hpp>
+ * #include <stm32_library_collection/i2c.hpp>
  * 
  * static_assert(STM32::IsI2cMaxAttempts<STM32::I2cMaxAttempts<3>>); // OK
  * static_assert(!STM32::IsI2cMaxAttempts<int>);                     // Fails
@@ -242,7 +242,7 @@ concept IsI2cMaxAttempts =
  * 
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/I2c.hpp>
+ * #include <stm32_library_collection/i2c.hpp>
  * static_assert(STM32::IsI2cMessage<std::array<std::uint8_t, 100>>);  // OK
  * static_assert(STM32::IsI2cMessage<std::vector<std::uint8_t>>);      // OK
  * static_assert(!STM32::IsI2cMessage<std::array<int, 100>>);          // Fails: not uint8_t
@@ -274,7 +274,7 @@ concept IsI2cMessage = __Internal::__IsMessage<T, std::uint8_t>;
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/I2c.hpp>
+ * #include <stm32_library_collection/i2c.hpp>
  *
  * I2C_HandleTypeDef hi2c1; // Assume properly initialized by CubeMX
  *

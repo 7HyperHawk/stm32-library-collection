@@ -5,7 +5,7 @@
 #define STM32_UTILITY_HPP
 
 /**
- * @file __Utility.hpp
+ * @file __utility.hpp
  * @brief Aggregate header for internal utility components.
  * 
  * This header provides a convenient single include for all internal utilities:
@@ -20,11 +20,11 @@
  *       this header directly. Use the public peripheral headers instead.
  */
 
-#include "__CallbackManager.hpp"
-#include "__Constant.hpp"
-#include "__InplaceFunction.hpp"
-#include "__Message.hpp"
-#include "__Range.hpp"
-#include "__UniqueTag.hpp"
+#include "__callback_manager.hpp"
+#include "__constant.hpp"
+#include "__inplace_function.hpp"
+#include "__message.hpp"
+#include "__range.hpp"
+#include "__unique_tag.hpp"
 
 #endif /* STM32_UTILITY_HPP */

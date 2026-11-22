@@ -4,8 +4,8 @@
 #ifndef STM32_L298N_HPP
 #define STM32_L298N_HPP
 
-#include <Gpio.hpp>
-#include <Timer.hpp>
+#include <gpio.hpp>
+#include <timer.hpp>
 
 namespace STM32 {
 

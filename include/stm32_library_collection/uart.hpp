@@ -11,8 +11,8 @@
 #include <limits>
 #include <ranges>
 
-#include "Config.hpp"
-#include "__Internal/__Utility.hpp"
+#include "config.hpp"
+#include "__internal/__utility.hpp"
 
 #include "main.h"
 
@@ -37,7 +37,7 @@ namespace STM32 {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Uart.hpp>
+ * #include <stm32_library_collection/uart.hpp>
  *
  * using MyUartTimeout = STM32::UartTimeout<200>;
  * auto timeout = MyUartTimeout::value; // timeout is 200ms.
@@ -58,7 +58,7 @@ struct UartTimeout : __Internal::__Constant<std::uint32_t, TimeoutV> {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Uart.hpp>
+ * #include <stm32_library_collection/uart.hpp>
  * 
  * static_assert(STM32::IsUartTimeout<STM32::UartTimeout<100>>);
  * static_assert(!STM32::IsUartTimeout<int>);
@@ -86,7 +86,7 @@ concept IsUartTimeout =
  * 
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Uart.hpp>
+ * #include <stm32_library_collection/uart.hpp>
  * static_assert(STM32::IsUartMessage<std::array<char, 100>>);   // OK
  * static_assert(STM32::IsUartMessage<std::vector<char>>);       // OK
  * static_assert(STM32::IsUartMessage<std::string>);             // OK
@@ -109,7 +109,7 @@ concept IsUartMessage = __Internal::__IsMessage<T, char>;
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Uart.hpp>
+ * #include <stm32_library_collection/uart.hpp>
  *
  * UART_HandleTypeDef huart1; // Assume this is properly initialized elsewhere.
  * UART_HandleTypeDef huart2; // Assume this is properly initialized elsewhere.

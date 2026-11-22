@@ -75,7 +75,7 @@ Useful, header-only C++ library collection for STM32 microcontrollers.
     + Add STM32 Library Collection as a submodule to your project repository by running the following command in your project directory:
 
     ```bash
-    git submodule add git@github.com:oguztoraman/stm32-library-collection.git External/STM32LibraryCollection
+    git submodule add git@github.com:oguztoraman/stm32-library-collection.git External/stm32_library_collection
     ```
 
     + Initialize and update the submodule:
@@ -91,7 +91,7 @@ Useful, header-only C++ library collection for STM32 microcontrollers.
     set(CMAKE_CXX_STANDARD_REQUIRED ON)
     set(CMAKE_CXX_EXTENSIONS OFF)
 
-    add_subdirectory(External/STM32LibraryCollection)
+    add_subdirectory(External/stm32_library_collection)
 
     target_link_libraries(${CMAKE_PROJECT_NAME}
         STM32::LibraryCollection
@@ -103,8 +103,8 @@ Useful, header-only C++ library collection for STM32 microcontrollers.
     + Include the desired header files from the STM32 Library Collection in your `main.cpp` or other source files. For example:
 
     ```cpp
-    #include "STM32LibraryCollection/Gpio.hpp"
-    #include "STM32LibraryCollection/Timer.hpp"
+    #include "stm32_library_collection/gpio.hpp"
+    #include "stm32_library_collection/timer.hpp"
     ```
 
 ## Notes

@@ -4,7 +4,7 @@
 #ifndef STM32_SERVO_HPP
 #define STM32_SERVO_HPP
 
-#include "Pwm.hpp"
+#include "pwm.hpp"
 
 namespace STM32 {
 
@@ -21,7 +21,7 @@ namespace STM32 {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Servo.hpp>
+ * #include <stm32_library_collection/servo.hpp>
  * 
  * TIM_HandleTypeDef htim1; // Assume properly initialized for 50Hz PWM
  * 

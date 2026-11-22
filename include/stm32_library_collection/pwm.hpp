@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <utility>
 
-#include "__Internal/__Utility.hpp"
+#include "__internal/__utility.hpp"
 
 #include "main.h"
 
@@ -29,7 +29,7 @@ namespace STM32 {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Pwm.hpp>
+ * #include <stm32_library_collection/pwm.hpp>
  *
  * // Servo motors typically accept 0-180 degrees
  * using ServoRange = STM32::PwmInputRangeMax<0, 180>;
@@ -53,7 +53,7 @@ struct PwmInputRangeMax : __Internal::__Range<std::uint32_t, MinV, MaxV> {};
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Pwm.hpp>
+ * #include <stm32_library_collection/pwm.hpp>
  *
  * // Servo: 0-180 degrees, starts at 90 (center)
  * using ServoInput = STM32::PwmInputRange<0, 180, 90>;
@@ -72,7 +72,7 @@ struct PwmInputRange : __Internal::__Range<std::uint32_t, MinV, MaxV, DefaultV> 
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Pwm.hpp>
+ * #include <stm32_library_collection/pwm.hpp>
  * 
  * static_assert(STM32::IsPwmInputRange<STM32::PwmInputRange<0, 180, 90>>);
  * static_assert(!STM32::IsPwmInputRange<int>);
@@ -97,7 +97,7 @@ concept IsPwmInputRange =
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Pwm.hpp>
+ * #include <stm32_library_collection/pwm.hpp>
  *
  * // Standard servo: 2.5% - 12.5% duty cycle
  * using ServoDuty = STM32::PwmDutyCycleRange<2.5, 12.5>;
@@ -121,7 +121,7 @@ struct PwmDutyCycleRange : __Internal::__Range<double, MinV, MaxV> {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Pwm.hpp>
+ * #include <stm32_library_collection/pwm.hpp>
  * 
  * static_assert(STM32::IsPwmDutyCycleRange<STM32::PwmDutyCycleRange<2.5, 12.0>>);
  * static_assert(!STM32::IsPwmDutyCycleRange<int>);
@@ -145,7 +145,7 @@ concept IsPwmDutyCycleRange =
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Pwm.hpp>
+ * #include <stm32_library_collection/pwm.hpp>
  *
  * // Servo configuration: 0-180 degrees mapped to 2.5%-12.5% duty
  * using ServoConfig = STM32::PwmConfig<
@@ -185,7 +185,7 @@ struct PwmConfig : PwmDutyCycleRangeT, PwmInputRangeT, PwmInputRangeMaxT {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Pwm.hpp>
+ * #include <stm32_library_collection/pwm.hpp>
  * 
  * using MyPwmConfig = STM32::PwmConfig<
  *     STM32::PwmDutyCycleRange<2.5, 12.0>,
@@ -221,7 +221,7 @@ concept IsPwmConfig =
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Pwm.hpp>
+ * #include <stm32_library_collection/pwm.hpp>
  *
  * TIM_HandleTypeDef htim1; // Assume properly initialized by CubeMX
  *

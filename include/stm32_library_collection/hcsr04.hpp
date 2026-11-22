@@ -4,8 +4,8 @@
 #ifndef STM32_HCSR04_HPP
 #define STM32_HCSR04_HPP
 
-#include <Gpio.hpp>
-#include <Timer.hpp>
+#include <gpio.hpp>
+#include <timer.hpp>
 
 #if !defined(HCSR04_OUTPUT_VOLTAGE_REDUCED)
 static_assert(false,

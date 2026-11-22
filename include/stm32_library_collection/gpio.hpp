@@ -55,7 +55,7 @@ struct Output {};
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Gpio.hpp>
+ * #include <stm32_library_collection/gpio.hpp>
  * 
  * static_assert(STM32::IsGpioType<STM32::GpioType::Input>);
  * static_assert(!STM32::IsGpioType<int>);
@@ -77,7 +77,7 @@ concept IsGpioType =
  *
  * @example Usage:
  * @code{.cpp}
- * #include <STM32LibraryCollection/Gpio.hpp>
+ * #include <stm32_library_collection/gpio.hpp>
  *
  * // Output pin example - LED control
  * STM32::GpioOutput led{GPIOA, GPIO_PIN_5};

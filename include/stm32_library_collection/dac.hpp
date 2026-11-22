@@ -8,8 +8,8 @@
 #include <cstdint>
 #include <utility>
 
-#include "Config.hpp"
-#include "__Internal/__Utility.hpp"
+#include "config.hpp"
+#include "__internal/__utility.hpp"
 
 #include "main.h"
 
@@ -79,7 +79,7 @@ enum class DacChannel : std::uint32_t {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Dac.hpp>
+ * #include <stm32_library_collection/dac.hpp>
  * 
  * static_assert(STM32::IsDacAlignment<STM32::DacAlignment::Align12BRight>);
  * static_assert(!STM32::IsDacAlignment<int>);
@@ -121,7 +121,7 @@ struct DacInputMax : __Internal::__Range<double, 0., static_cast<double>(MaxV)> 
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Dac.hpp>
+ * #include <stm32_library_collection/dac.hpp>
  * 
  * static_assert(STM32::IsDacInputMax<STM32::DacInputMax<100>>);
  * static_assert(!STM32::IsDacInputMax<int>);
@@ -160,7 +160,7 @@ struct DacConfig : DacInputMaxT, DacAlignmentT {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Dac.hpp>
+ * #include <stm32_library_collection/dac.hpp>
  * 
  * static_assert(STM32::IsDacConfig<STM32::DacConfig<
  *     STM32::DacInputMax<100>,
@@ -191,7 +191,7 @@ concept IsDacConfig =
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Dac.hpp>
+ * #include <stm32_library_collection/dac.hpp>
  *
  * DAC_HandleTypeDef hdac; // Assume properly initialized by CubeMX
  *

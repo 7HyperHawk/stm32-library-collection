@@ -9,7 +9,7 @@
 #include <cmath>
 #include <utility>
 
-#include "__Internal/__Utility.hpp"
+#include "__internal/__utility.hpp"
 
 #include "main.h"
 
@@ -63,7 +63,7 @@ struct Resolution8Bit {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Adc.hpp>
+ * #include <stm32_library_collection/adc.hpp>
  * 
  * static_assert(STM32::IsAdcResolution<STM32::AdcResolution::Resolution12Bit>);
  * static_assert(!STM32::IsAdcResolution<int>);
@@ -104,7 +104,7 @@ struct AdcOutputMax : __Internal::__Range<double, 0., static_cast<double>(MaxV)>
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Adc.hpp>
+ * #include <stm32_library_collection/adc.hpp>
  * 
  * static_assert(STM32::IsAdcOutputMax<STM32::AdcOutputMax<100>>);
  * static_assert(!STM32::IsAdcOutputMax<int>);
@@ -153,7 +153,7 @@ struct AdcMedianFilterSize : __Internal::__Constant<std::uint32_t, SizeV> {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Adc.hpp>
+ * #include <stm32_library_collection/adc.hpp>
  * 
  * static_assert(STM32::IsAdcMedianFilterSize<STM32::AdcMedianFilterSize<5>>);
  * static_assert(!STM32::IsAdcMedianFilterSize<int>);
@@ -190,7 +190,7 @@ struct AdcTimeout : __Internal::__Constant<std::uint32_t, TimeoutV> { };
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Adc.hpp>
+ * #include <stm32_library_collection/adc.hpp>
  * 
  * static_assert(STM32::IsAdcTimeout<STM32::AdcTimeout<5000>>);
  * static_assert(!STM32::IsAdcTimeout<int>);
@@ -240,7 +240,7 @@ struct AdcConfig : AdcOutputMaxT, AdcResolutionT, AdcMedianFilterSizeT, AdcTimeo
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Adc.hpp>
+ * #include <stm32_library_collection/adc.hpp>
  * 
  * static_assert(STM32::IsAdcConfig<STM32::AdcConfig<
  *     STM32::AdcOutputMax<100>,
@@ -277,7 +277,7 @@ concept IsAdcConfig =
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Adc.hpp>
+ * #include <stm32_library_collection/adc.hpp>
  *
  * ADC_HandleTypeDef hadc1; // Assume properly initialized by CubeMX
  *

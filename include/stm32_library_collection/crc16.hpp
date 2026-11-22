@@ -255,7 +255,7 @@ concept IsCrc16Data =
  * 
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Crc16.hpp>
+ * #include <stm32_library_collection/crc16.hpp>
  * 
  * // Define CRC-16-CCITT-FALSE configuration
  * using MyCrc = STM32::Crc16<

@@ -49,7 +49,7 @@ struct DMA {};
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Config.hpp>
+ * #include <stm32_library_collection/config.hpp>
  * 
  * static_assert(STM32::IsWorkingMode<STM32::WorkingMode::Blocking>);
  * static_assert(!STM32::IsWorkingMode<int>);

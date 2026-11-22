@@ -27,7 +27,7 @@ namespace STM32 {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Timer.hpp>
+ * #include <stm32_library_collection/timer.hpp>
  *
  * TIM_HandleTypeDef htim2; // Assume properly initialized (e.g., 1MHz = 1us ticks)
  * 

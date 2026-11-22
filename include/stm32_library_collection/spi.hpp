@@ -10,8 +10,8 @@
 #include <limits>
 #include <ranges>
 
-#include "Config.hpp"
-#include "__Internal/__Utility.hpp"
+#include "config.hpp"
+#include "__internal/__utility.hpp"
 
 #include "main.h"
 
@@ -36,7 +36,7 @@ namespace STM32 {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Spi.hpp>
+ * #include <stm32_library_collection/spi.hpp>
  *
  * using MySpiTimeout = STM32::SpiTimeout<200>;
  * auto timeout = MySpiTimeout::value; // timeout is 200ms.
@@ -57,7 +57,7 @@ struct SpiTimeout : __Internal::__Constant<std::uint32_t, TimeoutV> {
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Spi.hpp>
+ * #include <stm32_library_collection/spi.hpp>
  * 
  * static_assert(STM32::IsSpiTimeout<STM32::SpiTimeout<100>>);
  * static_assert(!STM32::IsSpiTimeout<int>);
@@ -85,7 +85,7 @@ concept IsSpiTimeout =
  * 
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Spi.hpp>
+ * #include <stm32_library_collection/spi.hpp>
  * static_assert(STM32::IsSpiMessage<std::array<std::uint8_t, 100>>);  // OK
  * static_assert(STM32::IsSpiMessage<std::vector<std::uint8_t>>);      // OK
  * static_assert(!STM32::IsSpiMessage<std::array<int, 100>>);          // Fails: not uint8_t
@@ -114,7 +114,7 @@ concept IsSpiMessage = __Internal::__IsMessage<T, std::uint8_t>;
  *
  * @example Usage:
  * @code {.cpp}
- * #include <STM32LibraryCollection/Spi.hpp>
+ * #include <stm32_library_collection/spi.hpp>
  *
  * SPI_HandleTypeDef hspi1; // Assume properly initialized by CubeMX
  *

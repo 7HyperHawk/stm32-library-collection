@@ -4,7 +4,7 @@
 #ifndef STM32_CALLBACK_MANAGER_HPP
 #define STM32_CALLBACK_MANAGER_HPP
 
-#include "__InplaceFunction.hpp"
+#include "__inplace_function.hpp"
 
 namespace STM32 {
 

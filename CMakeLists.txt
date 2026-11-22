@@ -14,30 +14,30 @@ message(STATUS "STM32LibraryCollection Build type: " ${CMAKE_BUILD_TYPE})
 set(CMAKE_EXPORT_COMPILE_COMMANDS TRUE)
 
 set(STM32LibraryCollection_INCLUDE_DIR
-    ${STM32LibraryCollection_SOURCE_DIR}/Include/STM32LibraryCollection
+    ${STM32LibraryCollection_SOURCE_DIR}/include/stm32_library_collection
 )
 
 set(STM32LibraryCollection_HEADER_FILES
-    ${STM32LibraryCollection_INCLUDE_DIR}/__Internal/__CallbackManager.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/__Internal/__Constant.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/__Internal/__InplaceFunction.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/__Internal/__Message.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/__Internal/__Range.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/__Internal/__UniqueTag.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/__Internal/__Utility.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/Adc.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/Config.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/Crc16.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/Dac.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/Gpio.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/Hcsr04.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/I2c.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/L298n.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/Pwm.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/Servo.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/Spi.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/Timer.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/Uart.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__callback_manager.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__constant.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__inplace_function.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__message.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__range.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__unique_tag.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__utility.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/adc.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/config.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/crc16.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/dac.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/gpio.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/hcsr04.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/i2c.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/l298n.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/pwm.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/servo.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/spi.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/timer.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/uart.hpp
 )
 
 add_library(STM32LibraryCollection INTERFACE)
@@ -64,7 +64,7 @@ target_sources(STM32LibraryCollection
     INTERFACE
         FILE_SET headers
         TYPE HEADERS
-        BASE_DIRS ./Include
+        BASE_DIRS ./include
         FILES ${STM32LibraryCollection_HEADER_FILES}
 )
 

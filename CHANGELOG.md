@@ -2,6 +2,8 @@
 
 ## Next Release
 
++ **[ENHANCEMENT]** Libs: Apply snake_case naming convention to files and folders.
+
 + **[BUGFIX]** Libs, Docs: Address Copilot code review findings by storing non-blocking transfer callbacks only after a successful HAL start, removing the unreachable branch in Timer::SleepUntil(), clarifying the I2cDeviceAddress note, and fixing project naming, and README inconsistencies.
 
 + **[DOCUMENTATION]** Docs: Update copyright years to 2026.
