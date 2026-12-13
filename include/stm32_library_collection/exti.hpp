@@ -119,8 +119,10 @@ inline void ExtiDispatch(std::uint16_t pin) noexcept
  *
  * @warning The callback runs in interrupt context. Keep it short, do not block,
  *          and use only the FromISR variants of the FreeRTOS functions.
- * @warning Do not call SetCallback() or ClearCallback() of an Exti object from
- *          its own callback.
+ * @warning Call SetCallback() and ClearCallback(), and destroy Exti objects only
+ *          from thread context (main loop or a task), never from an interrupt or
+ *          a callback. Otherwise, a callback that is still running or preempted
+ *          by a higher-priority interrupt may be destroyed while in use.
  *
  * @example Usage:
  * @code {.cpp}
