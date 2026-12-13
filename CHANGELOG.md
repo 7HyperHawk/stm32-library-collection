@@ -2,6 +2,8 @@
 
 ## Next Release
 
++ **[ENHANCEMENT]** Exti: Add Exti class to capture external interrupts and invoke user callbacks.
+
 + **[DOCUMENTATION]** Docs: Remove checklist from pull request template.
 
 + **[ENHANCEMENT]** Libs: Apply snake_case naming convention to files and folders.
