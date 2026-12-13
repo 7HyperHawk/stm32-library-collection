@@ -29,6 +29,7 @@ set(STM32LibraryCollection_HEADER_FILES
     ${STM32LibraryCollection_INCLUDE_DIR}/config.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/crc16.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/dac.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/exti.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/gpio.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/hcsr04.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/i2c.hpp
