@@ -107,6 +107,15 @@ Useful, header-only C++ library collection for STM32 microcontrollers.
     #include "stm32_library_collection/timer.hpp"
     ```
 
+## Formatting
+
+Format the source files before opening a pull request:
+
+```bash
+podman build -t stm32-dev -f Containerfile .
+podman run --rm -v "${PWD}:/project" stm32-dev sh -c "cmake -G Ninja -B /tmp/build && cmake --build /tmp/build --target format"
+```
+
 ## Notes
 
 + To prevent your existing code from being overwritten when regenerating code, write your code between the `USER CODE BEGIN` and `USER CODE END` sections.
