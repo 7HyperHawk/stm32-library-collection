@@ -109,7 +109,7 @@ Useful, header-only C++ library collection for STM32 microcontrollers.
 
 ## Formatting
 
-Format the source files before opening a pull request:
+Pull requests opened from branches of this repository are formatted automatically. To format the source files locally:
 
 ```bash
 podman build -t stm32-dev -f Containerfile .

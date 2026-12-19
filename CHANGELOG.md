@@ -2,7 +2,7 @@
 
 ## Next Release
 
-+ **[ENHANCEMENT]** Format: Add clang-format configuration, CMake format target, development container, and formatting check workflow.
++ **[ENHANCEMENT]** Format: Add clang-format configuration, CMake format target, development container, and automatic formatting workflow.
 
 + **[DOCUMENTATION]** Docs: Remove checklist from pull request template.
 

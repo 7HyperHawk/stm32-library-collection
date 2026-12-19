@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   check_format:
@@ -18,12 +18,26 @@ jobs:
     steps:
       - name: Checkout.
         uses: actions/checkout@v4
+        with:
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.head_ref || github.ref }}
       - name: Build Container Image.
         run: docker build -t stm32-dev -f Containerfile .
       - name: Run Formatter.
         run: |
           docker run --rm -v "$PWD:/project" stm32-dev \
             sh -c "cmake -G Ninja -B /tmp/build && cmake --build /tmp/build --target format"
+      - name: Commit Formatting Changes.
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if ! git diff --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -am "Format: Format source files via clang-format."
+            git push origin "HEAD:$HEAD_REF"
+          fi
       - name: Check for Formatting Changes.
         run: |
           if ! git diff --exit-code; then
