@@ -12,7 +12,6 @@
 #include <span>
 
 namespace STM32 {
-
 /**
  * @struct Crc16Polynomial, A compile-time CRC-16 polynomial value.
  * 
@@ -115,27 +114,34 @@ struct Crc16ReflectOutput {
 };
 
 namespace __Internal {
-
 /**
  * @brief Reflect (bit-reverse) an 8-bit value.
  */
-[[nodiscard]]
-constexpr std::uint8_t __Reflect8(std::uint8_t value) noexcept
+[[nodiscard]] constexpr std::uint8_t __Reflect8(std::uint8_t value) noexcept
 {
-    value = static_cast<std::uint8_t>(((value & 0x55) << 1) | ((value & 0xAA) >> 1));
-    value = static_cast<std::uint8_t>(((value & 0x33) << 2) | ((value & 0xCC) >> 2));
+    value = static_cast<std::uint8_t>(
+        ((value & 0X55) << 1) | ((value & 0XAA) >> 1)
+    );
+    value = static_cast<std::uint8_t>(
+        ((value & 0X33) << 2) | ((value & 0XCC) >> 2)
+    );
     return static_cast<std::uint8_t>((value << 4) | (value >> 4));
 }
 
 /**
  * @brief Reflect (bit-reverse) a 16-bit value.
  */
-[[nodiscard]]
-constexpr std::uint16_t __Reflect16(std::uint16_t value) noexcept
+[[nodiscard]] constexpr std::uint16_t __Reflect16(std::uint16_t value) noexcept
 {
-    value = static_cast<std::uint16_t>(((value & 0x5555) << 1) | ((value & 0xAAAA) >> 1));
-    value = static_cast<std::uint16_t>(((value & 0x3333) << 2) | ((value & 0xCCCC) >> 2));
-    value = static_cast<std::uint16_t>(((value & 0x0F0F) << 4) | ((value & 0xF0F0) >> 4));
+    value = static_cast<std::uint16_t>(
+        ((value & 0X55'55) << 1) | ((value & 0XAA'AA) >> 1)
+    );
+    value = static_cast<std::uint16_t>(
+        ((value & 0X33'33) << 2) | ((value & 0XCC'CC) >> 2)
+    );
+    value = static_cast<std::uint16_t>(
+        ((value & 0X0F'0F) << 4) | ((value & 0XF0'F0) >> 4)
+    );
     return static_cast<std::uint16_t>((value << 8) | (value >> 8));
 }
 
@@ -146,19 +152,23 @@ constexpr std::uint16_t __Reflect16(std::uint16_t value) noexcept
  * @tparam ReflectInputV    Whether input reflection is enabled.
  */
 template <std::uint16_t PolynomialV, bool ReflectInputV>
-[[nodiscard]]
-consteval std::array<std::uint16_t, 256> __GenerateCrc16Table() noexcept
+[[nodiscard]] consteval std::array<
+    std::uint16_t,
+    256
+> __GenerateCrc16Table() noexcept
 {
     std::array<std::uint16_t, 256> table{};
-    
+
     for (std::size_t i = 0; i < 256; ++i) {
         std::uint16_t crc{};
-        
+
         if constexpr (ReflectInputV) {
             crc = static_cast<std::uint16_t>(i);
             for (int j = 0; j < 8; ++j) {
-                if (crc & 0x0001) {
-                    crc = static_cast<std::uint16_t>((crc >> 1) ^ __Reflect16(PolynomialV));
+                if (crc & 0X00'01) {
+                    crc = static_cast<std::uint16_t>(
+                        (crc >> 1) ^ __Reflect16(PolynomialV)
+                    );
                 } else {
                     crc >>= 1;
                 }
@@ -166,20 +176,19 @@ consteval std::array<std::uint16_t, 256> __GenerateCrc16Table() noexcept
         } else {
             crc = static_cast<std::uint16_t>(i << 8);
             for (int j = 0; j < 8; ++j) {
-                if (crc & 0x8000) {
+                if (crc & 0X80'00) {
                     crc = static_cast<std::uint16_t>((crc << 1) ^ PolynomialV);
                 } else {
                     crc <<= 1;
                 }
             }
         }
-        
+
         table[i] = crc;
     }
-    
+
     return table;
 }
-
 } /* namespace __Internal */
 
 /**
@@ -188,7 +197,9 @@ consteval std::array<std::uint16_t, 256> __GenerateCrc16Table() noexcept
  */
 template <typename T>
 concept IsCrc16Polynomial = requires {
-    { T::value } -> std::convertible_to<std::uint16_t>;
+    {
+        T::value
+    } -> std::convertible_to<std::uint16_t>;
 };
 
 /**
@@ -197,7 +208,9 @@ concept IsCrc16Polynomial = requires {
  */
 template <typename T>
 concept IsCrc16InitialValue = requires {
-    { T::value } -> std::convertible_to<std::uint16_t>;
+    {
+        T::value
+    } -> std::convertible_to<std::uint16_t>;
 };
 
 /**
@@ -206,7 +219,9 @@ concept IsCrc16InitialValue = requires {
  */
 template <typename T>
 concept IsCrc16FinalXor = requires {
-    { T::value } -> std::convertible_to<std::uint16_t>;
+    {
+        T::value
+    } -> std::convertible_to<std::uint16_t>;
 };
 
 /**
@@ -215,7 +230,9 @@ concept IsCrc16FinalXor = requires {
  */
 template <typename T>
 concept IsCrc16ReflectInput = requires {
-    { T::value } -> std::convertible_to<bool>;
+    {
+        T::value
+    } -> std::convertible_to<bool>;
 };
 
 /**
@@ -224,7 +241,9 @@ concept IsCrc16ReflectInput = requires {
  */
 template <typename T>
 concept IsCrc16ReflectOutput = requires {
-    { T::value } -> std::convertible_to<bool>;
+    {
+        T::value
+    } -> std::convertible_to<bool>;
 };
 
 /**
@@ -232,10 +251,9 @@ concept IsCrc16ReflectOutput = requires {
  * @brief Checks if a type is a valid data source for CRC calculation.
  */
 template <typename T>
-concept IsCrc16Data = 
-    std::ranges::contiguous_range<T> &&
-    std::ranges::sized_range<T> &&
-    std::same_as<std::ranges::range_value_t<T>, std::uint8_t>;
+concept IsCrc16Data = std::ranges::contiguous_range<T>
+                   && std::ranges::sized_range<T>
+                   && std::same_as<std::ranges::range_value_t<T>, std::uint8_t>;
 
 /**
  * @class Crc16, A compile-time configurable CRC-16 calculator.
@@ -278,26 +296,26 @@ concept IsCrc16Data =
  * @endcode
  */
 template <
-    IsCrc16Polynomial PolynomialT,
-    IsCrc16InitialValue InitialValueT,
-    IsCrc16FinalXor FinalXorT,
-    IsCrc16ReflectInput ReflectInputT,
+    IsCrc16Polynomial    PolynomialT,
+    IsCrc16InitialValue  InitialValueT,
+    IsCrc16FinalXor      FinalXorT,
+    IsCrc16ReflectInput  ReflectInputT,
     IsCrc16ReflectOutput ReflectOutputT
 >
 class Crc16 {
 public:
     /** @brief The CRC polynomial used. */
     static constexpr std::uint16_t polynomial = PolynomialT::value;
-    
+
     /** @brief The initial CRC value. */
     static constexpr std::uint16_t initial_value = InitialValueT::value;
-    
+
     /** @brief The final XOR value. */
     static constexpr std::uint16_t final_xor = FinalXorT::value;
-    
+
     /** @brief Whether input bytes are reflected. */
     static constexpr bool reflect_input = ReflectInputT::value;
-    
+
     /** @brief Whether output CRC is reflected. */
     static constexpr bool reflect_output = ReflectOutputT::value;
 
@@ -308,8 +326,9 @@ public:
      * 
      * @returns The calculated CRC-16 value.
      */
-    [[nodiscard]]
-    static constexpr std::uint16_t Calculate(IsCrc16Data auto const& data) noexcept
+    [[nodiscard]] static constexpr std::uint16_t Calculate(
+        IsCrc16Data auto const& data
+    ) noexcept
     {
         return Calculate(std::ranges::data(data), std::ranges::size(data));
     }
@@ -322,14 +341,13 @@ public:
      * 
      * @returns The calculated CRC-16 value.
      */
-    [[nodiscard]]
-    static constexpr std::uint16_t Calculate(
+    [[nodiscard]] static constexpr std::uint16_t Calculate(
         const std::uint8_t* data,
-        std::size_t length
+        std::size_t         length
     ) noexcept
     {
         std::uint16_t crc = initial_value;
-        
+
         if constexpr (reflect_input) {
             // Reflected algorithm (LSB first)
             for (std::size_t i = 0; i < length; ++i) {
@@ -339,16 +357,18 @@ public:
         } else {
             // Non-reflected algorithm (MSB first)
             for (std::size_t i = 0; i < length; ++i) {
-                std::uint8_t index = static_cast<std::uint8_t>((crc >> 8) ^ data[i]);
+                std::uint8_t index = static_cast<std::uint8_t>(
+                    (crc >> 8) ^ data[i]
+                );
                 crc = static_cast<std::uint16_t>((crc << 8) ^ s_table[index]);
             }
         }
-        
+
         // Apply output reflection if different from input reflection
         if constexpr (reflect_output != reflect_input) {
             crc = __Internal::__Reflect16(crc);
         }
-        
+
         return crc ^ final_xor;
     }
 
@@ -362,9 +382,8 @@ public:
      * 
      * @note To finalize, call Finalize() with the updated CRC value.
      */
-    [[nodiscard]]
-    static constexpr std::uint16_t Update(
-        std::uint16_t crc,
+    [[nodiscard]] static constexpr std::uint16_t Update(
+        std::uint16_t           crc,
         IsCrc16Data auto const& data
     ) noexcept
     {
@@ -375,7 +394,9 @@ public:
             }
         } else {
             for (const auto byte : data) {
-                std::uint8_t index = static_cast<std::uint8_t>((crc >> 8) ^ byte);
+                std::uint8_t index = static_cast<std::uint8_t>(
+                    (crc >> 8) ^ byte
+                );
                 crc = static_cast<std::uint16_t>((crc << 8) ^ s_table[index]);
             }
         }
@@ -389,8 +410,9 @@ public:
      * 
      * @returns The finalized CRC-16 value.
      */
-    [[nodiscard]]
-    static constexpr std::uint16_t Finalize(std::uint16_t crc) noexcept
+    [[nodiscard]] static constexpr std::uint16_t Finalize(
+        std::uint16_t crc
+    ) noexcept
     {
         if constexpr (reflect_output != reflect_input) {
             crc = __Internal::__Reflect16(crc);
@@ -403,8 +425,7 @@ public:
      * 
      * @returns The initial CRC value.
      */
-    [[nodiscard]]
-    static constexpr std::uint16_t Init() noexcept
+    [[nodiscard]] static constexpr std::uint16_t Init() noexcept
     {
         return initial_value;
     }
@@ -414,16 +435,18 @@ public:
      * 
      * @returns Reference to the 256-entry lookup table.
      */
-    [[nodiscard]]
-    static constexpr const std::array<std::uint16_t, 256>& Table() noexcept
+    [[nodiscard]] static constexpr const std::array<
+        std::uint16_t,
+        256
+    >& Table() noexcept
     {
         return s_table;
     }
 
 private:
     /** @brief Compile-time generated lookup table. */
-    static constexpr std::array<std::uint16_t, 256> s_table = 
-        __Internal::__GenerateCrc16Table<polynomial, reflect_input>();
+    static constexpr std::array<std::uint16_t, 256>
+        s_table = __Internal::__GenerateCrc16Table<polynomial, reflect_input>();
 };
 
 /* ==================== Predefined CRC-16 Variants ==================== */
@@ -435,9 +458,9 @@ private:
  * Poly: 0x1021, Init: 0xFFFF, No reflection, No final XOR.
  */
 using Crc16CcittFalse = Crc16<
-    Crc16Polynomial<0x1021>,
-    Crc16InitialValue<0xFFFF>,
-    Crc16FinalXor<0x0000>,
+    Crc16Polynomial<0X10'21>,
+    Crc16InitialValue<0XFF'FF>,
+    Crc16FinalXor<0X00'00>,
     Crc16ReflectInput<false>,
     Crc16ReflectOutput<false>
 >;
@@ -448,9 +471,9 @@ using Crc16CcittFalse = Crc16<
  * Poly: 0x1021, Init: 0x0000, No reflection, No final XOR.
  */
 using Crc16Xmodem = Crc16<
-    Crc16Polynomial<0x1021>,
-    Crc16InitialValue<0x0000>,
-    Crc16FinalXor<0x0000>,
+    Crc16Polynomial<0X10'21>,
+    Crc16InitialValue<0X00'00>,
+    Crc16FinalXor<0X00'00>,
     Crc16ReflectInput<false>,
     Crc16ReflectOutput<false>
 >;
@@ -462,9 +485,9 @@ using Crc16Xmodem = Crc16<
  * Poly: 0x1021, Init: 0x0000, With reflection, No final XOR.
  */
 using Crc16Kermit = Crc16<
-    Crc16Polynomial<0x1021>,
-    Crc16InitialValue<0x0000>,
-    Crc16FinalXor<0x0000>,
+    Crc16Polynomial<0X10'21>,
+    Crc16InitialValue<0X00'00>,
+    Crc16FinalXor<0X00'00>,
     Crc16ReflectInput<true>,
     Crc16ReflectOutput<true>
 >;
@@ -475,9 +498,9 @@ using Crc16Kermit = Crc16<
  * Poly: 0x1021, Init: 0xFFFF, With reflection, Final XOR 0xFFFF.
  */
 using Crc16X25 = Crc16<
-    Crc16Polynomial<0x1021>,
-    Crc16InitialValue<0xFFFF>,
-    Crc16FinalXor<0xFFFF>,
+    Crc16Polynomial<0X10'21>,
+    Crc16InitialValue<0XFF'FF>,
+    Crc16FinalXor<0XFF'FF>,
     Crc16ReflectInput<true>,
     Crc16ReflectOutput<true>
 >;
@@ -488,9 +511,9 @@ using Crc16X25 = Crc16<
  * Poly: 0x8005, Init: 0xFFFF, With reflection, No final XOR.
  */
 using Crc16Modbus = Crc16<
-    Crc16Polynomial<0x8005>,
-    Crc16InitialValue<0xFFFF>,
-    Crc16FinalXor<0x0000>,
+    Crc16Polynomial<0X80'05>,
+    Crc16InitialValue<0XFF'FF>,
+    Crc16FinalXor<0X00'00>,
     Crc16ReflectInput<true>,
     Crc16ReflectOutput<true>
 >;
@@ -501,9 +524,9 @@ using Crc16Modbus = Crc16<
  * Poly: 0x8005, Init: 0xFFFF, With reflection, Final XOR 0xFFFF.
  */
 using Crc16Usb = Crc16<
-    Crc16Polynomial<0x8005>,
-    Crc16InitialValue<0xFFFF>,
-    Crc16FinalXor<0xFFFF>,
+    Crc16Polynomial<0X80'05>,
+    Crc16InitialValue<0XFF'FF>,
+    Crc16FinalXor<0XFF'FF>,
     Crc16ReflectInput<true>,
     Crc16ReflectOutput<true>
 >;
@@ -514,9 +537,9 @@ using Crc16Usb = Crc16<
  * Poly: 0x8005, Init: 0x0000, With reflection, No final XOR.
  */
 using Crc16Ibm = Crc16<
-    Crc16Polynomial<0x8005>,
-    Crc16InitialValue<0x0000>,
-    Crc16FinalXor<0x0000>,
+    Crc16Polynomial<0X80'05>,
+    Crc16InitialValue<0X00'00>,
+    Crc16FinalXor<0X00'00>,
     Crc16ReflectInput<true>,
     Crc16ReflectOutput<true>
 >;
@@ -527,13 +550,12 @@ using Crc16Ibm = Crc16<
  * Poly: 0x3D65, Init: 0x0000, With reflection, Final XOR 0xFFFF.
  */
 using Crc16Dnp = Crc16<
-    Crc16Polynomial<0x3D65>,
-    Crc16InitialValue<0x0000>,
-    Crc16FinalXor<0xFFFF>,
+    Crc16Polynomial<0X3D'65>,
+    Crc16InitialValue<0X00'00>,
+    Crc16FinalXor<0XFF'FF>,
     Crc16ReflectInput<true>,
     Crc16ReflectOutput<true>
 >;
-
 } /* namespace STM32 */
 
 #endif /* STM32_CRC16_HPP */

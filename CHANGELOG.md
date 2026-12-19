@@ -2,6 +2,8 @@
 
 ## Next Release
 
++ **[ENHANCEMENT]** Format: Add clang-format configuration, CMake format target, development container, and automatic formatting workflow.
+
 + **[DOCUMENTATION]** Docs: Remove checklist from pull request template.
 
 + **[ENHANCEMENT]** Libs: Apply snake_case naming convention to files and folders.

@@ -11,9 +11,7 @@
 #include <utility>
 
 namespace STM32 {
-
 namespace __Internal {
-
 /**
  * @class __InplaceFunction, A non-allocating callable wrapper for embedded systems.
  * 
@@ -52,10 +50,12 @@ namespace __Internal {
  * // __InplaceFunction<32> cb4 = [big_data]() {};  // Compile error! Too large
  * @endcode
  */
-template <std::size_t CapacityV = 64, std::size_t AlignmentV = alignof(std::max_align_t)>
+template <
+    std::size_t CapacityV  = 64,
+    std::size_t AlignmentV = alignof(std::max_align_t)
+>
 class __InplaceFunction {
 public:
-
     /**
      * @brief Default constructor, creates an empty (null) function.
      */
@@ -65,7 +65,7 @@ public:
      * @brief Construct from nullptr.
      */
     __InplaceFunction(std::nullptr_t) noexcept
-       : __InplaceFunction{}
+      : __InplaceFunction{}
     { }
 
     /**
@@ -78,8 +78,8 @@ public:
      */
     template <typename F>
     __InplaceFunction(F&& f) noexcept
-    requires std::invocable<F> && 
-        (!std::same_as<std::decay_t<F>, __InplaceFunction>)
+    requires std::invocable<F>
+          && (!std::same_as<std::decay_t<F>, __InplaceFunction>)
     {
         using DecayedF = std::decay_t<F>;
         static_assert(
@@ -128,16 +128,16 @@ public:
      * @param other     Function to move from (becomes null after move).
      */
     __InplaceFunction(__InplaceFunction&& other) noexcept
-      : m_invoke{other.m_invoke},
-        m_destroy{other.m_destroy},
-        m_move{other.m_move}
+      : m_invoke{other.m_invoke}
+      , m_destroy{other.m_destroy}
+      , m_move{other.m_move}
     {
         if (m_move) {
             m_move(m_storage, other.m_storage);
         }
-        other.m_invoke = nullptr;
+        other.m_invoke  = nullptr;
         other.m_destroy = nullptr;
-        other.m_move = nullptr;
+        other.m_move    = nullptr;
     }
 
     /**
@@ -151,15 +151,15 @@ public:
     {
         if (this != &other) {
             Reset();
-            m_invoke = other.m_invoke;
+            m_invoke  = other.m_invoke;
             m_destroy = other.m_destroy;
-            m_move = other.m_move;
+            m_move    = other.m_move;
             if (m_move) {
                 m_move(m_storage, other.m_storage);
             }
-            other.m_invoke = nullptr;
+            other.m_invoke  = nullptr;
             other.m_destroy = nullptr;
-            other.m_move = nullptr;
+            other.m_move    = nullptr;
         }
         return *this;
     }
@@ -168,8 +168,9 @@ public:
      * @defgroup Deleted copy members to prevent unintended duplication.
      * @{
      */
-    __InplaceFunction(const __InplaceFunction&) = delete;
+    __InplaceFunction(const __InplaceFunction&)            = delete;
     __InplaceFunction& operator=(const __InplaceFunction&) = delete;
+
     /** @} */
 
     /**
@@ -193,8 +194,8 @@ public:
      */
     template <typename F>
     __InplaceFunction& operator=(F&& f) noexcept
-    requires std::invocable<F> && 
-             (!std::same_as<std::decay_t<F>, __InplaceFunction>)
+    requires std::invocable<F>
+          && (!std::same_as<std::decay_t<F>, __InplaceFunction>)
     {
         Reset();
         *this = __InplaceFunction(std::forward<F>(f));
@@ -231,20 +232,18 @@ public:
         if (m_destroy) {
             m_destroy(m_storage);
         }
-        m_invoke = nullptr;
+        m_invoke  = nullptr;
         m_destroy = nullptr;
-        m_move = nullptr;
+        m_move    = nullptr;
     }
 
 private:
     alignas(AlignmentV) std::byte m_storage[CapacityV]{};
-    void (*m_invoke)(void*) noexcept = nullptr;
-    void (*m_destroy)(void*) noexcept = nullptr;
+    void (*m_invoke)(void*) noexcept      = nullptr;
+    void (*m_destroy)(void*) noexcept     = nullptr;
     void (*m_move)(void*, void*) noexcept = nullptr;
 };
-
 } /* namespace __Internal */
-
 } /* namespace STM32 */
 
 #endif /* STM32_INPLACE_FUNCTION_HPP */

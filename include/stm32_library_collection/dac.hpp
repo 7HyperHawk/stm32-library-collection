@@ -8,17 +8,15 @@
 #include <cstdint>
 #include <utility>
 
-#include "config.hpp"
 #include "__internal/__utility.hpp"
-
+#include "config.hpp"
 #include "main.h"
 
 #if !defined(HAL_DAC_MODULE_ENABLED) /* module check */
-#error "HAL DAC module is not enabled!"
+    #error "HAL DAC module is not enabled!"
 #endif /* module check */
 
 namespace STM32 {
-
 /**
  * @namespace DacAlignment, Tag types for DAC data alignment configuration.
  * 
@@ -26,7 +24,6 @@ namespace STM32 {
  * The alignment affects both the resolution and how data is written.
  */
 namespace DacAlignment {
-
 /**
  * @struct Align12BRight, Tag for 12-bit right-aligned data.
  * 
@@ -35,7 +32,7 @@ namespace DacAlignment {
  */
 struct Align12BRight {
     static constexpr std::uint32_t alignment{DAC_ALIGN_12B_R};
-    static constexpr double resolution{4095.0};
+    static constexpr double        resolution{4095.0};
 };
 
 /**
@@ -46,7 +43,7 @@ struct Align12BRight {
  */
 struct Align12BLeft {
     static constexpr std::uint32_t alignment{DAC_ALIGN_12B_L};
-    static constexpr double resolution{4095.0};
+    static constexpr double        resolution{4095.0};
 };
 
 /**
@@ -57,9 +54,8 @@ struct Align12BLeft {
  */
 struct Align8BRight {
     static constexpr std::uint32_t alignment{DAC_ALIGN_8B_R};
-    static constexpr double resolution{255.0};
+    static constexpr double        resolution{255.0};
 };
-
 } /* namespace DacAlignment */
 
 /**
@@ -86,13 +82,13 @@ enum class DacChannel : std::uint32_t {
  * @endcode
  */
 template <typename T>
-concept IsDacAlignment = 
-    std::same_as<std::remove_cv_t<decltype(T::alignment)>, std::uint32_t> &&
-    std::same_as<std::remove_cv_t<decltype(T::resolution)>, double> &&
-    requires {
-        T::alignment;
-        T::resolution;
-    };
+concept IsDacAlignment
+    = std::same_as<std::remove_cv_t<decltype(T::alignment)>, std::uint32_t>
+   && std::same_as<std::remove_cv_t<decltype(T::resolution)>, double>
+   && requires {
+          T::alignment;
+          T::resolution;
+      };
 
 /**
  * @struct DacInputMax, A utility struct to define the input value range for DAC.
@@ -112,7 +108,8 @@ concept IsDacAlignment =
  * @endcode
  */
 template <std::uint32_t MaxV>
-struct DacInputMax : __Internal::__Range<double, 0., static_cast<double>(MaxV)> {};
+struct DacInputMax
+  : __Internal::__Range<double, 0., static_cast<double>(MaxV)> { };
 
 /**
  * @brief IsDacInputMax, A concept to check if a type is a DacInputMax.
@@ -128,9 +125,8 @@ struct DacInputMax : __Internal::__Range<double, 0., static_cast<double>(MaxV)> 
  * @endcode
  */
 template <typename T>
-concept IsDacInputMax =
-    __Internal::__IsRange<T> &&
-    std::same_as<typename T::ValueTypeT, double>;
+concept IsDacInputMax = __Internal::__IsRange<T>
+                     && std::same_as<typename T::ValueTypeT, double>;
 
 /**
  * @struct DacConfig, A utility struct to bundle DAC configuration parameters.
@@ -150,7 +146,7 @@ concept IsDacInputMax =
 template <IsDacInputMax DacInputMaxT, IsDacAlignment DacAlignmentT>
 struct DacConfig : DacInputMaxT, DacAlignmentT {
     using InputRangeT = DacInputMaxT;
-    using AlignmentT = DacAlignmentT;
+    using AlignmentT  = DacAlignmentT;
 };
 
 /**
@@ -170,15 +166,14 @@ struct DacConfig : DacInputMaxT, DacAlignmentT {
  * @endcode
  */
 template <typename T>
-concept IsDacConfig =
-    IsDacInputMax<typename T::InputRangeT> &&
-    IsDacAlignment<typename T::AlignmentT> &&
-    requires {
-        typename T::InputRangeT;
-        typename T::AlignmentT;
-        T::InputRangeT::max_value;
-        T::AlignmentT::resolution;
-    };
+concept IsDacConfig = IsDacInputMax<typename T::InputRangeT>
+                   && IsDacAlignment<typename T::AlignmentT>
+                   && requires {
+                          typename T::InputRangeT;
+                          typename T::AlignmentT;
+                          T::InputRangeT::max_value;
+                          T::AlignmentT::resolution;
+                      };
 
 /**
  * @class Dac, A class to manage DAC functionality on STM32 microcontrollers.
@@ -214,12 +209,11 @@ concept IsDacConfig =
  */
 template <
     DacChannel DacChannelV,
-    IsDacConfig DacConfigT =
-        DacConfig<DacInputMax<100>, DacAlignment::Align12BRight>
+    IsDacConfig
+        DacConfigT = DacConfig<DacInputMax<100>, DacAlignment::Align12BRight>
 >
 class Dac {
 public:
-
     /**
      * @brief Construct Dac class.
      * 
@@ -238,10 +232,11 @@ public:
      * @defgroup Deleted copy and move members.
      * @{
      */
-    Dac(const Dac&) = delete;
+    Dac(const Dac&)            = delete;
     Dac& operator=(const Dac&) = delete;
-    Dac(Dac&&) = delete;
-    Dac& operator=(Dac&&) = delete;
+    Dac(Dac&&)                 = delete;
+    Dac& operator=(Dac&&)      = delete;
+
     /** @} */
 
     /**
@@ -255,8 +250,7 @@ public:
     /**
      * @returns DAC handle reference.
      */
-    [[nodiscard]]
-    auto&& GetHandle(this auto&& self) noexcept
+    [[nodiscard]] auto&& GetHandle(this auto&& self) noexcept
     {
         return std::forward<decltype(self)>(self).m_handle;
     }
@@ -264,8 +258,7 @@ public:
     /**
      * @returns DAC channel.
      */
-    [[nodiscard]]
-    constexpr auto GetChannel() const noexcept
+    [[nodiscard]] constexpr auto GetChannel() const noexcept
     {
         return DacChannelV;
     }
@@ -273,8 +266,7 @@ public:
     /**
      * @returns DAC alignment value.
      */
-    [[nodiscard]]
-    constexpr auto GetAlignment() const noexcept
+    [[nodiscard]] constexpr auto GetAlignment() const noexcept
     {
         return DacConfigT::AlignmentT::alignment;
     }
@@ -313,15 +305,14 @@ private:
     constexpr std::uint32_t ConvertToDac(double output) const noexcept
     {
         auto normalized{
-            (output - DacConfigT::InputRangeT::min_value) /
-            DacConfigT::InputRangeT::range_size
+            (output - DacConfigT::InputRangeT::min_value)
+            / DacConfigT::InputRangeT::range_size
         };
         return static_cast<std::uint32_t>(
             normalized * DacConfigT::AlignmentT::resolution
         );
     }
 };
-
 } /* namespace STM32 */
 
 #endif /* STM32_DAC_HPP */

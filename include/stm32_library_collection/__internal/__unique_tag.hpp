@@ -7,9 +7,7 @@
 #include <type_traits>
 
 namespace STM32 {
-
 namespace __Internal {
-
 /**
  * @struct __UniqueTagWrapper, A wrapper that creates unique types from lambda expressions.
  * 
@@ -38,7 +36,7 @@ namespace __Internal {
  */
 template <typename LambdaT>
 struct __UniqueTagWrapper {
-    struct Tag {};
+    struct Tag { };
 
     using LambdaTypeT = LambdaT;
 
@@ -66,17 +64,11 @@ struct __UniqueTagWrapper {
  * @note This is an internal concept. Do not use directly in application code.
  */
 template <typename T>
-concept __IsUniqueTag = 
-    requires {
-        typename T::LambdaTypeT;
-        typename T::Tag;
-    } &&
-    std::is_empty_v<typename T::LambdaTypeT> &&
-    std::is_class_v<typename T::LambdaTypeT> &&
-    std::is_constructible_v<T, typename T::TagT>;
-
+concept __IsUniqueTag = requires {
+    typename T::LambdaTypeT;
+    typename T::Tag;
+} && std::is_empty_v<typename T::LambdaTypeT> && std::is_class_v<typename T::LambdaTypeT> && std::is_constructible_v<T, typename T::TagT>;
 } /* namespace __Internal */
-
 } /* namespace STM32 */
 
 /**
@@ -126,6 +118,8 @@ concept __IsUniqueTag =
  * STM32::Uart<STM32::WorkingMode::Interrupt, void> uart4{huart4};  // Compile error!
  * @endcode
  */
-#define STM32_UNIQUE_TAG    ::STM32::__Internal::__UniqueTagWrapper<decltype([](){})>
+#define STM32_UNIQUE_TAG                                    \
+    ::STM32::__Internal::__UniqueTagWrapper<decltype([]() { \
+    })>
 
 #endif /* STM32_UNIQUE_TAG_HPP */

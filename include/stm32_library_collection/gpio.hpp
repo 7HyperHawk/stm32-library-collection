@@ -11,16 +11,15 @@
 #include "main.h"
 
 #if !defined(HAL_GPIO_MODULE_ENABLED) /* module check */
-#error "HAL GPIO module is not enabled!"
+    #error "HAL GPIO module is not enabled!"
 #endif /* module check */
 
 namespace STM32 {
-
 /**
  * @enum GpioPinState, States of a GPIO pin.
  */
 enum class GpioPinState {
-    Low = GPIO_PinState::GPIO_PIN_RESET,
+    Low  = GPIO_PinState::GPIO_PIN_RESET,
     High = GPIO_PinState::GPIO_PIN_SET
 };
 
@@ -31,21 +30,19 @@ enum class GpioPinState {
  * a GPIO pin is configured as input or output at compile time.
  */
 namespace GpioType {
-
 /**
  * @struct Input, Tag for input GPIO pin type.
  * 
  * Use this tag when creating a GPIO pin that reads external signals.
  */
-struct Input {};
+struct Input { };
 
 /**
  * @struct Output, Tag for output GPIO pin type.
  * 
  * Use this tag when creating a GPIO pin that drives external signals.
  */
-struct Output {};
-
+struct Output { };
 } /* namespace GpioType */
 
 /**
@@ -62,9 +59,8 @@ struct Output {};
  * @endcode
  */
 template <typename T>
-concept IsGpioType =
-    std::same_as<T, GpioType::Input> ||
-    std::same_as<T, GpioType::Output>;
+concept IsGpioType = std::same_as<T, GpioType::Input>
+                  || std::same_as<T, GpioType::Output>;
 
 /**
  * @class Gpio, General Purpose Input/Output pin abstraction.
@@ -102,7 +98,6 @@ concept IsGpioType =
 template <IsGpioType GpioTypeT>
 class Gpio {
 public:
-
     /**
      * @brief Construct a new Gpio object.
      * 
@@ -110,24 +105,25 @@ public:
      * @param pin           GPIO pin number.
      */
     Gpio(GPIO_TypeDef* handle, std::uint16_t pin) noexcept
-        : m_handle{handle}, m_pin{pin}
+      : m_handle{handle}
+      , m_pin{pin}
     { }
 
     /**
      * @defgroup Deleted copy and move members.
      * @{
      */
-    Gpio(const Gpio &) = delete;
-    Gpio &operator=(const Gpio &) = delete;
-    Gpio(Gpio &&) = delete;
-    Gpio &operator=(Gpio &&) = delete;
+    Gpio(const Gpio&)            = delete;
+    Gpio& operator=(const Gpio&) = delete;
+    Gpio(Gpio&&)                 = delete;
+    Gpio& operator=(Gpio&&)      = delete;
+
     /** @} */
 
     /**
      * @returns HAL GPIO handle.
      */
-    [[nodiscard]]
-    auto&& GetHandle(this auto&& self) noexcept
+    [[nodiscard]] auto&& GetHandle(this auto&& self) noexcept
     {
         return std::forward<decltype(self)>(self).m_handle;
     }
@@ -135,8 +131,7 @@ public:
     /**
      * @returns GPIO pin number.
      */
-    [[nodiscard]]
-    std::uint16_t GetPin() const noexcept
+    [[nodiscard]] std::uint16_t GetPin() const noexcept
     {
         return m_pin;
     }
@@ -144,13 +139,10 @@ public:
     /**
      * @returns State of the GPIO pin.
      */
-    [[nodiscard]]
-    GpioPinState Read() const noexcept
+    [[nodiscard]] GpioPinState Read() const noexcept
     requires std::same_as<GpioTypeT, GpioType::Input>
     {
-        return static_cast<GpioPinState>(
-            HAL_GPIO_ReadPin(m_handle, m_pin)
-        );
+        return static_cast<GpioPinState>(HAL_GPIO_ReadPin(m_handle, m_pin));
     }
 
     /**
@@ -185,7 +177,8 @@ public:
     requires std::same_as<GpioTypeT, GpioType::Output>
     {
         HAL_GPIO_WritePin(
-            m_handle, m_pin,
+            m_handle,
+            m_pin,
             static_cast<GPIO_PinState>(pin_state)
         );
     }
@@ -225,8 +218,7 @@ public:
     /**
      * @returns True if the GPIO pin is in High state.
      */
-    [[nodiscard]]
-    bool IsHigh() const noexcept
+    [[nodiscard]] bool IsHigh() const noexcept
     requires std::same_as<GpioTypeT, GpioType::Input>
     {
         return Read() == GpioPinState::High;
@@ -235,8 +227,7 @@ public:
     /**
      * @returns True if the GPIO pin is in Low state.
      */
-    [[nodiscard]]
-    bool IsLow() const noexcept
+    [[nodiscard]] bool IsLow() const noexcept
     requires std::same_as<GpioTypeT, GpioType::Input>
     {
         return Read() == GpioPinState::Low;
@@ -264,9 +255,8 @@ using GpioInput = Gpio<GpioType::Input>;
  * @code{.cpp}
  * STM32::GpioOutput led{GPIOA, GPIO_PIN_5};
  * @endcode
- */ 
+ */
 using GpioOutput = Gpio<GpioType::Output>;
-
 } /* namespace STM32 */
 
 #endif /* STM32_GPIO_HPP */
