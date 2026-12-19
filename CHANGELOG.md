@@ -2,6 +2,8 @@
 
 ## Next Release
 
++ **[ENHANCEMENT]** Libs: Bundle the Embedded Template Library as the External/etl submodule and distribute it through the CMake interface target.
+
 + **[DOCUMENTATION]** Docs: Remove checklist from pull request template.
 
 + **[ENHANCEMENT]** Libs: Apply snake_case naming convention to files and folders.
