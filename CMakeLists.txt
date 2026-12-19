@@ -89,3 +89,7 @@ install(
     DESTINATION
         ${CMAKE_INSTALL_LIBDIR}/cmake/STM32LibraryCollection
 )
+
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+    include(cmake/format_source_code.cmake)
+endif()
