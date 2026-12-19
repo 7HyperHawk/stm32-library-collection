@@ -7,9 +7,7 @@
 #include <concepts>
 
 namespace STM32 {
-
 namespace __Internal {
-
 /**
  * @struct __Range, A utility struct to define compile-time numeric ranges.
  * 
@@ -38,7 +36,7 @@ namespace __Internal {
  * using DutyCycle = STM32::__Internal::__Range<double, 0.0, 100.0>;
  * @endcode
  */
-template<typename T, T MinValueV, T MaxValueV, T DefaultValueV = MinValueV>
+template <typename T, T MinValueV, T MaxValueV, T DefaultValueV = MinValueV>
 struct __Range {
     static_assert(
         MinValueV < MaxValueV,
@@ -72,24 +70,38 @@ struct __Range {
  * @note This is an internal concept. Do not use directly in application code.
  */
 template <typename T>
-concept __IsRange =
-    std::same_as<typename T::ValueTypeT, std::remove_cv_t<decltype(T::min_value)>> &&
-    std::same_as<typename T::ValueTypeT, std::remove_cv_t<decltype(T::max_value)>> &&
-    std::same_as<typename T::ValueTypeT, std::remove_cv_t<decltype(T::default_value)>> &&
-    std::same_as<typename T::ValueTypeT, std::remove_cv_t<decltype(T::range_size)>> &&
-    T::min_value < T::max_value &&
-    T::min_value <= T::default_value && T::default_value <= T::max_value &&
-    T::range_size == (T::max_value - T::min_value) &&
-    requires {
-        T::min_value;
-        T::max_value;
-        T::default_value;
-        T::range_size;
-        typename T::ValueTypeT;
-    };
-
+concept __IsRange = std::same_as<
+                        typename T::ValueTypeT,
+                        std::remove_cv_t<decltype(T::min_value)>
+                    >
+                 && std::same_as<
+                        typename T::ValueTypeT,
+                        std::remove_cv_t<decltype(T::max_value)>
+                 >
+                 && std::same_as<
+                        typename T::ValueTypeT,
+                        std::remove_cv_t<decltype(T::default_value)>
+                 >
+                 && std::same_as<
+                        typename T::ValueTypeT,
+                        std::remove_cv_t<decltype(T::range_size)>
+                 >
+                 && T::min_value
+                  < T::max_value
+                 && T::min_value
+                 <= T::default_value
+                 && T::default_value
+                 <= T::max_value
+                 && T::range_size
+                 == (T::max_value - T::min_value)
+                 && requires {
+                        T::min_value;
+                        T::max_value;
+                        T::default_value;
+                        T::range_size;
+                        typename T::ValueTypeT;
+                    };
 } /* namespace __Internal */
-
 } /* namespace STM32 */
 
 #endif /* STM32_RANGE_HPP */

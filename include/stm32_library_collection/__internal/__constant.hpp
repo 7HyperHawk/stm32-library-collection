@@ -7,9 +7,7 @@
 #include <concepts>
 
 namespace STM32 {
-
 namespace __Internal {
-
 /**
  * @struct __Constant, A utility struct to wrap compile-time constant values as types.
  * 
@@ -54,15 +52,15 @@ struct __Constant {
  * @note This is an internal concept. Do not use directly in application code.
  */
 template <typename T>
-concept __IsConstant =
-    std::same_as<typename T::ValueTypeT, std::remove_cv_t<decltype(T::value)>> &&
-    requires {
-        T::value;
-        typename T::ValueTypeT;
-    };
-
+concept __IsConstant = std::same_as<
+                           typename T::ValueTypeT,
+                           std::remove_cv_t<decltype(T::value)>
+                       >
+                    && requires {
+                           T::value;
+                           typename T::ValueTypeT;
+                       };
 } /* namespace __Internal */
-
 } /* namespace STM32 */
 
 #endif /* STM32_CONSTANT_HPP */

@@ -7,7 +7,6 @@
 #include "pwm.hpp"
 
 namespace STM32 {
-
 /**
  * @typedef Servo, Pre-configured PWM class for standard servo motor control.
  * 
@@ -32,14 +31,11 @@ namespace STM32 {
  * auto pos = servo.Get();  // Read current position
  * @endcode
  */
-using Servo = Pwm<
-    PwmConfig<
-        PwmDutyCycleRange<2.5, 12.>,
-        PwmInputRange<0, 180, 90>,
-        PwmInputRangeMax<0, 180>
-    >
->;
-
+using Servo = Pwm<PwmConfig<
+    PwmDutyCycleRange<2.5, 12.>,
+    PwmInputRange<0, 180, 90>,
+    PwmInputRangeMax<0, 180>
+>>;
 } /* namespace STM32 */
 
 #endif /* STM32_SERVO_HPP */

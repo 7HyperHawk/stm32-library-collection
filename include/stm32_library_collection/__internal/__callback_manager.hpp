@@ -7,14 +7,12 @@
 #include "__inplace_function.hpp"
 
 namespace STM32 {
-
 /**
  * @typedef CallbackT, Non-allocating callback type for embedded systems.
  */
 using CallbackT = __Internal::__InplaceFunction<>;
 
 namespace __Internal {
-
 /**
  * @class __CallbackManager, A self-registering RAII callback manager for STM32 HAL peripherals.
  * 
@@ -101,7 +99,6 @@ template <
 >
 class __CallbackManager {
 public:
-
     /**
      * @brief Construct and register with HAL.
      * 
@@ -110,7 +107,11 @@ public:
     explicit __CallbackManager(HandleT& handle) noexcept
       : m_handle{handle}
     {
-        HalRegisterFunctionT(&m_handle, HalCallbackIdV, &__CallbackManager::Invoke);
+        HalRegisterFunctionT(
+            &m_handle,
+            HalCallbackIdV,
+            &__CallbackManager::Invoke
+        );
     }
 
     /**
@@ -126,10 +127,11 @@ public:
      * @defgroup Deleted copy and move members.
      * @{
      */
-    __CallbackManager(const __CallbackManager&) = delete;
+    __CallbackManager(const __CallbackManager&)            = delete;
     __CallbackManager& operator=(const __CallbackManager&) = delete;
-    __CallbackManager(__CallbackManager&&) = delete;
-    __CallbackManager& operator=(__CallbackManager&&) = delete;
+    __CallbackManager(__CallbackManager&&)                 = delete;
+    __CallbackManager& operator=(__CallbackManager&&)      = delete;
+
     /** @} */
 
     /**
@@ -165,12 +167,10 @@ public:
     }
 
 private:
-    HandleT& m_handle;
+    HandleT&                m_handle;
     static inline CallbackT s_callback{};
 };
-
 } /* namespace __Internal */
-
 } /* namespace STM32 */
 
 #endif /* STM32_CALLBACK_MANAGER_HPP */

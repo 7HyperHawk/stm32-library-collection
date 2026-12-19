@@ -7,7 +7,6 @@
 #include <concepts>
 
 namespace STM32 {
-
 /**
  * @namespace WorkingMode, Tag types for peripheral operation modes.
  * 
@@ -15,14 +14,13 @@ namespace STM32 {
  * of peripherals (UART, SPI, I2C, etc.) at compile time.
  */
 namespace WorkingMode {
-
 /**
  * @struct Blocking, Tag for blocking (polling) working mode.
  * 
  * In blocking mode, operations wait until completion before returning.
  * Simple but blocks the CPU during the entire operation.
  */
-struct Blocking {};
+struct Blocking { };
 
 /**
  * @struct Interrupt, Tag for interrupt-driven working mode.
@@ -30,7 +28,7 @@ struct Blocking {};
  * In interrupt mode, operations return immediately and trigger
  * a callback when complete. More efficient than blocking.
  */
-struct Interrupt {};
+struct Interrupt { };
 
 /**
  * @struct DMA, Tag for Direct Memory Access working mode.
@@ -38,8 +36,7 @@ struct Interrupt {};
  * In DMA mode, data transfer is handled by the DMA controller,
  * freeing the CPU for other tasks. Most efficient for large transfers.
  */
-struct DMA {};
-
+struct DMA { };
 } /* namespace WorkingMode */
 
 /**
@@ -56,10 +53,9 @@ struct DMA {};
  * @endcode
  */
 template <typename T>
-concept IsWorkingMode = std::same_as<T, WorkingMode::Blocking> ||
-                        std::same_as<T, WorkingMode::Interrupt> ||
-                        std::same_as<T, WorkingMode::DMA>;
-
+concept IsWorkingMode = std::same_as<T, WorkingMode::Blocking>
+                     || std::same_as<T, WorkingMode::Interrupt>
+                     || std::same_as<T, WorkingMode::DMA>;
 } /* namespace STM32 */
 
 #endif /* STM32_CONFIG_HPP */

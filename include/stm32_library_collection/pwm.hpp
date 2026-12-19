@@ -4,21 +4,20 @@
 #ifndef STM32_PWM_HPP
 #define STM32_PWM_HPP
 
-#include <algorithm>
 #include <cmath>
+
+#include <algorithm>
 #include <cstdint>
 #include <utility>
 
 #include "__internal/__utility.hpp"
-
 #include "main.h"
 
 #if !defined(HAL_TIM_MODULE_ENABLED) /* module check */
-#error "HAL TIM module is not enabled!"
+    #error "HAL TIM module is not enabled!"
 #endif /* module check */
 
 namespace STM32 {
-
 /**
  * @struct PwmInputRangeMax, A utility struct defining the absolute limits for PWM input values.
  * 
@@ -39,7 +38,7 @@ namespace STM32 {
  * @endcode
  */
 template <std::uint32_t MinV, std::uint32_t MaxV>
-struct PwmInputRangeMax : __Internal::__Range<std::uint32_t, MinV, MaxV> {};
+struct PwmInputRangeMax : __Internal::__Range<std::uint32_t, MinV, MaxV> { };
 
 /**
  * @struct PwmInputRange, A utility struct defining the operational range for PWM input values.
@@ -63,7 +62,8 @@ struct PwmInputRangeMax : __Internal::__Range<std::uint32_t, MinV, MaxV> {};
  * @endcode
  */
 template <std::uint32_t MinV, std::uint32_t MaxV, std::uint32_t DefaultV>
-struct PwmInputRange : __Internal::__Range<std::uint32_t, MinV, MaxV, DefaultV> {};
+struct PwmInputRange
+  : __Internal::__Range<std::uint32_t, MinV, MaxV, DefaultV> { };
 
 /**
  * @brief IsPwmInputRange, A concept to check if a type is a PwmInputRange.
@@ -79,9 +79,8 @@ struct PwmInputRange : __Internal::__Range<std::uint32_t, MinV, MaxV, DefaultV> 
  * @endcode
  */
 template <typename T>
-concept IsPwmInputRange =
-    __Internal::__IsRange<T> &&
-    std::same_as<typename T::ValueTypeT, std::uint32_t>;
+concept IsPwmInputRange = __Internal::__IsRange<T>
+                       && std::same_as<typename T::ValueTypeT, std::uint32_t>;
 
 /**
  * @struct PwmDutyCycleRange, A utility struct defining the duty cycle range for PWM output.
@@ -128,11 +127,12 @@ struct PwmDutyCycleRange : __Internal::__Range<double, MinV, MaxV> {
  * @endcode
  */
 template <typename T>
-concept IsPwmDutyCycleRange =
-    __Internal::__IsRange<T> &&
-    std::same_as<typename T::ValueTypeT, double> &&
-    T::min_value >= 0. &&
-    T::max_value <= 100.;
+concept IsPwmDutyCycleRange = __Internal::__IsRange<T>
+                           && std::same_as<typename T::ValueTypeT, double>
+                           && T::min_value
+                           >= 0.
+                           && T::max_value
+                           <= 100.;
 
 /**
  * @struct PwmConfig, A utility struct bundling all PWM configuration parameters.
@@ -164,16 +164,18 @@ concept IsPwmDutyCycleRange =
  */
 template <
     IsPwmDutyCycleRange PwmDutyCycleRangeT,
-    IsPwmInputRange PwmInputRangeT,
-    IsPwmInputRange PwmInputRangeMaxT
+    IsPwmInputRange     PwmInputRangeT,
+    IsPwmInputRange     PwmInputRangeMaxT
 >
 struct PwmConfig : PwmDutyCycleRangeT, PwmInputRangeT, PwmInputRangeMaxT {
     using DutyCycleRangeT = PwmDutyCycleRangeT;
-    using InputRangeT = PwmInputRangeT;
-    using InputRangeMaxT = PwmInputRangeMaxT;
+    using InputRangeT     = PwmInputRangeT;
+    using InputRangeMaxT  = PwmInputRangeMaxT;
     static_assert(
-        InputRangeT::min_value >= InputRangeMaxT::min_value &&
-        InputRangeT::max_value <= InputRangeMaxT::max_value,
+        InputRangeT::min_value
+            >= InputRangeMaxT::min_value
+            && InputRangeT::max_value
+            <= InputRangeMaxT::max_value,
         "PwmInputRangeT must be within PwmInputRangeMaxT"
     );
 };
@@ -198,17 +200,18 @@ struct PwmConfig : PwmDutyCycleRangeT, PwmInputRangeT, PwmInputRangeMaxT {
  * @endcode
  */
 template <typename T>
-concept IsPwmConfig =
-    IsPwmDutyCycleRange<typename T::DutyCycleRangeT> &&
-    IsPwmInputRange<typename T::InputRangeT> &&
-    IsPwmInputRange<typename T::InputRangeMaxT> &&
-    T::InputRangeT::min_value >= T::InputRangeMaxT::min_value &&
-    T::InputRangeT::max_value <= T::InputRangeMaxT::max_value &&
-    requires {
-        typename T::DutyCycleRangeT;
-        typename T::InputRangeT;
-        typename T::InputRangeMaxT;
-    };
+concept IsPwmConfig = IsPwmDutyCycleRange<typename T::DutyCycleRangeT>
+                   && IsPwmInputRange<typename T::InputRangeT>
+                   && IsPwmInputRange<typename T::InputRangeMaxT>
+                   && T::InputRangeT::min_value
+                   >= T::InputRangeMaxT::min_value
+                   && T::InputRangeT::max_value
+                   <= T::InputRangeMaxT::max_value
+                   && requires {
+                          typename T::DutyCycleRangeT;
+                          typename T::InputRangeT;
+                          typename T::InputRangeMaxT;
+                      };
 
 /**
  * @class Pwm, A class to manage PWM output on STM32 microcontrollers.
@@ -241,7 +244,6 @@ concept IsPwmConfig =
 template <IsPwmConfig PwmConfigT>
 class Pwm {
 public:
-
     /**
      * @brief Construct Pwm class.
      * 
@@ -251,8 +253,8 @@ public:
      * @note Pwm starts automatically upon construction.
      */
     Pwm(TIM_HandleTypeDef& timer_handle, std::uint32_t timer_channel) noexcept
-      : m_timer_handle{timer_handle},
-        m_timer_channel{timer_channel}
+      : m_timer_handle{timer_handle}
+      , m_timer_channel{timer_channel}
     {
         HAL_TIM_PWM_Start(&m_timer_handle, m_timer_channel);
         Set(PwmConfigT::InputRangeT::default_value);
@@ -262,10 +264,11 @@ public:
      * @defgroup Deleted copy and move members.
      * @{
      */
-    Pwm(const Pwm&) = delete;
+    Pwm(const Pwm&)            = delete;
     Pwm& operator=(const Pwm&) = delete;
-    Pwm(Pwm&&) = delete;
-    Pwm& operator=(Pwm&&) = delete;
+    Pwm(Pwm&&)                 = delete;
+    Pwm& operator=(Pwm&&)      = delete;
+
     /** @} */
 
     /**
@@ -279,8 +282,7 @@ public:
     /**
      * @returns TIM handle reference.
      */
-    [[nodiscard]]
-    auto&& GetTimerHandle(this auto&& self) noexcept
+    [[nodiscard]] auto&& GetTimerHandle(this auto&& self) noexcept
     {
         return std::forward<decltype(self)>(self).m_timer_handle;
     }
@@ -288,8 +290,7 @@ public:
     /**
      * @returns Timer channel.
      */
-    [[nodiscard]]
-    std::uint32_t GetTimerChannel() const noexcept
+    [[nodiscard]] std::uint32_t GetTimerChannel() const noexcept
     {
         return m_timer_channel;
     }
@@ -297,8 +298,7 @@ public:
     /**
      * @returns Current input value corresponding to the PWM duty cycle.
      */
-    [[nodiscard]]
-    std::uint32_t Get() const noexcept
+    [[nodiscard]] std::uint32_t Get() const noexcept
     {
         return ConvertToInput(
             __HAL_TIM_GET_COMPARE(&m_timer_handle, m_timer_channel)
@@ -327,19 +327,15 @@ public:
 
 private:
     TIM_HandleTypeDef& m_timer_handle;
-    std::uint32_t m_timer_channel;
-    std::uint32_t m_pwm_resolution{
-        m_timer_handle.Init.Period + 1
-    };
-    double m_min_pwm_value{
+    std::uint32_t      m_timer_channel;
+    std::uint32_t      m_pwm_resolution{m_timer_handle.Init.Period + 1};
+    double             m_min_pwm_value{
         (m_pwm_resolution * PwmConfigT::DutyCycleRangeT::min_value) / 100.
     };
     double m_max_pwm_value{
         (m_pwm_resolution * PwmConfigT::DutyCycleRangeT::max_value) / 100.
     };
-    double m_pwm_value_resolution{
-        m_max_pwm_value - m_min_pwm_value
-    };
+    double m_pwm_value_resolution{m_max_pwm_value - m_min_pwm_value};
 
     /**
      * @brief Convert input value to PWM value.
@@ -351,12 +347,10 @@ private:
     constexpr auto ConvertToPwm(double input) const noexcept
     {
         return static_cast<std::uint32_t>(
-            m_min_pwm_value +
-            (
-                (input - PwmConfigT::InputRangeMaxT::min_value) / 
-                (PwmConfigT::InputRangeMaxT::range_size)
-            ) *
-            m_pwm_value_resolution
+            m_min_pwm_value
+            + ((input - PwmConfigT::InputRangeMaxT::min_value)
+               / (PwmConfigT::InputRangeMaxT::range_size))
+            * m_pwm_value_resolution
         );
     }
 
@@ -369,14 +363,15 @@ private:
      */
     constexpr auto ConvertToInput(int pwm_value) const noexcept
     {
-        return static_cast<std::uint32_t>(std::round(
-            (PwmConfigT::InputRangeMaxT::range_size) *
-            ((pwm_value - m_min_pwm_value) / m_pwm_value_resolution)) +
-            PwmConfigT::InputRangeMaxT::min_value
+        return static_cast<std::uint32_t>(
+            std::round(
+                (PwmConfigT::InputRangeMaxT::range_size)
+                * ((pwm_value - m_min_pwm_value) / m_pwm_value_resolution)
+            )
+            + PwmConfigT::InputRangeMaxT::min_value
         );
     }
 };
-
 } /* namespace STM32 */
 
 #endif /* STM32_PWM_HPP */

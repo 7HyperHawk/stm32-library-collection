@@ -10,25 +10,23 @@
 #include <limits>
 #include <ranges>
 
-#include "config.hpp"
 #include "__internal/__utility.hpp"
-
+#include "config.hpp"
 #include "main.h"
 
 #if !defined(HAL_SPI_MODULE_ENABLED) /* module check */
-#error "HAL SPI module is not enabled!"
+    #error "HAL SPI module is not enabled!"
 #endif /* module check */
 
 #if !defined(HAL_DMA_MODULE_ENABLED) /* module check */
-#error "HAL DMA module is not enabled!"
+    #error "HAL DMA module is not enabled!"
 #endif /* module check */
 
 #if (USE_HAL_SPI_REGISTER_CALLBACKS != 1) /* module check */
-#error "HAL SPI callbacks are not enabled!"
+    #error "HAL SPI callbacks are not enabled!"
 #endif /* module check */
 
 namespace STM32 {
-
 /**
  * @struct SpiTimeout, A utility struct to hold the SPI operation timeout value.
  * 
@@ -44,10 +42,7 @@ namespace STM32 {
  */
 template <std::uint32_t TimeoutV>
 struct SpiTimeout : __Internal::__Constant<std::uint32_t, TimeoutV> {
-    static_assert(
-        TimeoutV > 0,
-        "Timeout must be greater than zero"
-    );
+    static_assert(TimeoutV > 0, "Timeout must be greater than zero");
 };
 
 /**
@@ -64,10 +59,10 @@ struct SpiTimeout : __Internal::__Constant<std::uint32_t, TimeoutV> {
  * @endcode
  */
 template <typename T>
-concept IsSpiTimeout =
-    __Internal::__IsConstant<T> &&
-    std::same_as<typename T::ValueTypeT, std::uint32_t> &&
-    T::value > 0;
+concept IsSpiTimeout = __Internal::__IsConstant<T>
+                    && std::same_as<typename T::ValueTypeT, std::uint32_t>
+                    && T::value
+                     > 0;
 
 /**
  * @brief IsSpiMessage, A concept to check if a type is a valid SPI message buffer.
@@ -149,19 +144,31 @@ concept IsSpiMessage = __Internal::__IsMessage<T, std::uint8_t>;
 template <IsWorkingMode WorkingModeT, __Internal::__IsUniqueTag UniqueTagT>
 class Spi {
     using TransmitCompleteCallbackT = __Internal::__CallbackManager<
-        SPI_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
-        HAL_SPI_RegisterCallback, HAL_SPI_UnRegisterCallback, HAL_SPI_TX_COMPLETE_CB_ID
+        SPI_HandleTypeDef,
+        UniqueTagT,
+        STM32_UNIQUE_TAG,
+        HAL_SPI_RegisterCallback,
+        HAL_SPI_UnRegisterCallback,
+        HAL_SPI_TX_COMPLETE_CB_ID
     >;
     using ReceiveCompleteCallbackT = __Internal::__CallbackManager<
-        SPI_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
-        HAL_SPI_RegisterCallback, HAL_SPI_UnRegisterCallback, HAL_SPI_RX_COMPLETE_CB_ID
+        SPI_HandleTypeDef,
+        UniqueTagT,
+        STM32_UNIQUE_TAG,
+        HAL_SPI_RegisterCallback,
+        HAL_SPI_UnRegisterCallback,
+        HAL_SPI_RX_COMPLETE_CB_ID
     >;
     using TransmitReceiveCompleteCallbackT = __Internal::__CallbackManager<
-        SPI_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
-        HAL_SPI_RegisterCallback, HAL_SPI_UnRegisterCallback, HAL_SPI_TX_RX_COMPLETE_CB_ID
+        SPI_HandleTypeDef,
+        UniqueTagT,
+        STM32_UNIQUE_TAG,
+        HAL_SPI_RegisterCallback,
+        HAL_SPI_UnRegisterCallback,
+        HAL_SPI_TX_RX_COMPLETE_CB_ID
     >;
-public:
 
+public:
     /**
      * @brief Construct Spi class.
      * 
@@ -170,20 +177,20 @@ public:
      * @note HAL callbacks are automatically registered via RAII.
      */
     explicit Spi(SPI_HandleTypeDef& handle) noexcept
-      : m_handle{handle},
-        m_transmit_complete_callback{handle},
-        m_receive_complete_callback{handle},
-        m_transmit_receive_complete_callback{handle}
+      : m_handle{handle}
+      , m_transmit_complete_callback{handle}
+      , m_receive_complete_callback{handle}
+      , m_transmit_receive_complete_callback{handle}
     { }
 
     /**
      * @defgroup Deleted copy and move members.
      * @{
      */
-    Spi(const Spi&) = delete;
+    Spi(const Spi&)            = delete;
     Spi& operator=(const Spi&) = delete;
-    Spi(Spi&&) = delete;
-    Spi& operator=(Spi&&) = delete;
+    Spi(Spi&&)                 = delete;
+    Spi& operator=(Spi&&)      = delete;
     /** @} */
 
     /**
@@ -196,8 +203,7 @@ public:
     /**
      * @returns SPI handle reference.
      */
-    [[nodiscard]]
-    auto&& GetHandle(this auto&& self) noexcept
+    [[nodiscard]] auto&& GetHandle(this auto&& self) noexcept
     {
         return std::forward<decltype(self)>(self).m_handle;
     }
@@ -218,19 +224,22 @@ public:
      */
     template <
         IsWorkingMode RxWorkingModeT = WorkingModeT,
-        IsSpiTimeout TimeoutV = SpiTimeout<100>
+        IsSpiTimeout  TimeoutV       = SpiTimeout<100>
     >
-    bool ReceiveTo(
-        IsSpiMessage auto& rx_message
-    ) noexcept
+    bool ReceiveTo(IsSpiMessage auto& rx_message) noexcept
     requires std::same_as<RxWorkingModeT, WorkingMode::Blocking>
     {
-        return (HAL_OK == HAL_SPI_Receive(
-            &m_handle,
-            std::ranges::data(rx_message),
-            __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message)),
-            TimeoutV::value
-        ));
+        return (
+            HAL_OK
+            == HAL_SPI_Receive(
+                &m_handle,
+                std::ranges::data(rx_message),
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(rx_message)
+                ),
+                TimeoutV::value
+            )
+        );
     }
 
     /**
@@ -245,34 +254,36 @@ public:
      * 
      * @warning Buffer sizes exceeding 65535 bytes are silently clamped to 65535.
      */
-    template <
-        IsWorkingMode RxWorkingModeT = WorkingModeT
-    >
+    template <IsWorkingMode RxWorkingModeT = WorkingModeT>
     bool ReceiveTo(
         IsSpiMessage auto& rx_message,
-        CallbackT&& complete_callback = [](){}
+        CallbackT&&        complete_callback =
+            []() {
+            }
     ) noexcept
-    requires (!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
+    requires(!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
     {
         HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<RxWorkingModeT, WorkingMode::Interrupt>) {
             status = HAL_SPI_Receive_IT(
                 &m_handle,
                 std::ranges::data(rx_message),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(rx_message)
+                )
             );
         } else if constexpr (std::same_as<RxWorkingModeT, WorkingMode::DMA>) {
             status = HAL_SPI_Receive_DMA(
                 &m_handle,
                 std::ranges::data(rx_message),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(rx_message)
+                )
             );
         }
         const bool started = (HAL_OK == status);
-        if (started){
-            m_receive_complete_callback.Set(
-                std::move(complete_callback)
-            );
+        if (started) {
+            m_receive_complete_callback.Set(std::move(complete_callback));
         }
         return started;
     }
@@ -293,19 +304,22 @@ public:
      */
     template <
         IsWorkingMode TxWorkingModeT = WorkingModeT,
-        IsSpiTimeout TimeoutV = SpiTimeout<100>
+        IsSpiTimeout  TimeoutV       = SpiTimeout<100>
     >
-    bool Transmit(
-        const IsSpiMessage auto& tx_message
-    ) noexcept
+    bool Transmit(const IsSpiMessage auto& tx_message) noexcept
     requires std::same_as<TxWorkingModeT, WorkingMode::Blocking>
     {
-        return (HAL_OK == HAL_SPI_Transmit(
-            &m_handle,
-            const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
-            __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message)),
-            TimeoutV::value
-        ));
+        return (
+            HAL_OK
+            == HAL_SPI_Transmit(
+                &m_handle,
+                const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(tx_message)
+                ),
+                TimeoutV::value
+            )
+        );
     }
 
     /**
@@ -320,34 +334,36 @@ public:
      * 
      * @warning Buffer sizes exceeding 65535 bytes are silently clamped to 65535.
      */
-    template <
-        IsWorkingMode TxWorkingModeT = WorkingModeT
-    >
+    template <IsWorkingMode TxWorkingModeT = WorkingModeT>
     bool Transmit(
         const IsSpiMessage auto& tx_message,
-        CallbackT&& complete_callback = [](){}
+        CallbackT&&              complete_callback =
+            []() {
+            }
     ) noexcept
-    requires (!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
+    requires(!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
     {
         HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<TxWorkingModeT, WorkingMode::Interrupt>) {
             status = HAL_SPI_Transmit_IT(
                 &m_handle,
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(tx_message)
+                )
             );
         } else if constexpr (std::same_as<TxWorkingModeT, WorkingMode::DMA>) {
             status = HAL_SPI_Transmit_DMA(
                 &m_handle,
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(tx_message)
+                )
             );
         }
         const bool started = (HAL_OK == status);
-        if (started){
-            m_transmit_complete_callback.Set(
-                std::move(complete_callback)
-            );
+        if (started) {
+            m_transmit_complete_callback.Set(std::move(complete_callback));
         }
         return started;
     }
@@ -375,24 +391,30 @@ public:
      */
     template <
         IsWorkingMode TxRxWorkingModeT = WorkingModeT,
-        IsSpiTimeout TimeoutV = SpiTimeout<100>
+        IsSpiTimeout  TimeoutV         = SpiTimeout<100>
     >
     bool TransmitReceive(
         const IsSpiMessage auto& tx_message,
-        IsSpiMessage auto& rx_message
+        IsSpiMessage auto&       rx_message
     ) noexcept
     requires std::same_as<TxRxWorkingModeT, WorkingMode::Blocking>
     {
         const auto size = __Internal::__ClampMessageLength<std::uint16_t>(
-            std::min(std::ranges::size(tx_message), std::ranges::size(rx_message))
+            std::min(
+                std::ranges::size(tx_message),
+                std::ranges::size(rx_message)
+            )
         );
-        return (HAL_OK == HAL_SPI_TransmitReceive(
-            &m_handle,
-            const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
-            std::ranges::data(rx_message),
-            size,
-            TimeoutV::value
-        ));
+        return (
+            HAL_OK
+            == HAL_SPI_TransmitReceive(
+                &m_handle,
+                const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
+                std::ranges::data(rx_message),
+                size,
+                TimeoutV::value
+            )
+        );
     }
 
     /**
@@ -414,18 +436,21 @@ public:
      * 
      * @warning Buffer sizes exceeding 65535 bytes are silently clamped to 65535.
      */
-    template <
-        IsWorkingMode TxRxWorkingModeT = WorkingModeT
-    >
+    template <IsWorkingMode TxRxWorkingModeT = WorkingModeT>
     bool TransmitReceive(
         const IsSpiMessage auto& tx_message,
-        IsSpiMessage auto& rx_message,
-        CallbackT&& complete_callback = [](){}
+        IsSpiMessage auto&       rx_message,
+        CallbackT&&              complete_callback =
+            []() {
+            }
     ) noexcept
-    requires (!std::same_as<TxRxWorkingModeT, WorkingMode::Blocking>)
+    requires(!std::same_as<TxRxWorkingModeT, WorkingMode::Blocking>)
     {
         const auto size = __Internal::__ClampMessageLength<std::uint16_t>(
-            std::min(std::ranges::size(tx_message), std::ranges::size(rx_message))
+            std::min(
+                std::ranges::size(tx_message),
+                std::ranges::size(rx_message)
+            )
         );
         HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<TxRxWorkingModeT, WorkingMode::Interrupt>) {
@@ -444,7 +469,7 @@ public:
             );
         }
         const bool started = (HAL_OK == status);
-        if (started){
+        if (started) {
             m_transmit_receive_complete_callback.Set(
                 std::move(complete_callback)
             );
@@ -453,12 +478,11 @@ public:
     }
 
 private:
-    SPI_HandleTypeDef& m_handle;
-    TransmitCompleteCallbackT m_transmit_complete_callback;
-    ReceiveCompleteCallbackT m_receive_complete_callback;
+    SPI_HandleTypeDef&               m_handle;
+    TransmitCompleteCallbackT        m_transmit_complete_callback;
+    ReceiveCompleteCallbackT         m_receive_complete_callback;
     TransmitReceiveCompleteCallbackT m_transmit_receive_complete_callback;
 };
-
 } /* namespace STM32 */
 
 #endif /* STM32_SPI_HPP */

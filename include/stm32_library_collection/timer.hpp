@@ -10,11 +10,10 @@
 #include "main.h"
 
 #if !defined(HAL_TIM_MODULE_ENABLED) /* module check */
-#error "HAL TIM module is not enabled!"
+    #error "HAL TIM module is not enabled!"
 #endif /* module check */
 
 namespace STM32 {
-
 /**
  * @class Timer, A class to manage hardware timer functionality on STM32 microcontrollers.
  * 
@@ -49,7 +48,6 @@ namespace STM32 {
  */
 class Timer {
 public:
-
     /**
      * @brief Construct Timer class.
      * 
@@ -67,10 +65,11 @@ public:
      * @defgroup Deleted copy and move members.
      * @{
      */
-    Timer(const Timer&) = delete;
+    Timer(const Timer&)            = delete;
     Timer& operator=(const Timer&) = delete;
-    Timer(Timer&&) = delete;
-    Timer& operator=(Timer&&) = delete;
+    Timer(Timer&&)                 = delete;
+    Timer& operator=(Timer&&)      = delete;
+
     /** @} */
 
     /**
@@ -86,8 +85,7 @@ public:
      * 
      * @returns Current counter value in timer ticks.
      */
-    [[nodiscard]]
-    std::uint32_t Get() const noexcept
+    [[nodiscard]] std::uint32_t Get() const noexcept
     {
         return __HAL_TIM_GET_COUNTER(&m_handle);
     }
@@ -95,8 +93,7 @@ public:
     /**
      * @returns TIM handle reference.
      */
-    [[nodiscard]]
-    auto&& GetHandle(this auto&& self) noexcept
+    [[nodiscard]] auto&& GetHandle(this auto&& self) noexcept
     {
         return std::forward<decltype(self)>(self).m_handle;
     }
@@ -134,7 +131,8 @@ public:
     void SleepFor(std::uint32_t duration) noexcept
     {
         Reset();
-        while(Get() < duration);
+        while (Get() < duration)
+            ;
     }
 
     /**
@@ -148,16 +146,16 @@ public:
      */
     void SleepUntil(std::uint32_t time_point) noexcept
     {
-        if (time_point <= Get()){
+        if (time_point <= Get()) {
             return;
         }
-        while (Get() < time_point);
+        while (Get() < time_point)
+            ;
     }
 
 private:
     TIM_HandleTypeDef& m_handle;
 };
-
 } /* namespace STM32 */
 
 #endif /* STM32_TIMER_HPP */

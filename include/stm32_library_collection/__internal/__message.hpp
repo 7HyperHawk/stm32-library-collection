@@ -11,7 +11,6 @@
 #include <ranges>
 
 namespace STM32::__Internal {
-
 /**
  * @brief __IsMessage, A concept to check if a type is a valid message buffer.
  * 
@@ -36,11 +35,10 @@ namespace STM32::__Internal {
  * @endcode
  */
 template <typename T, typename ValueTypeT>
-concept __IsMessage =
-    std::ranges::sized_range<T> &&
-    std::ranges::contiguous_range<T> &&
-    std::same_as<std::ranges::range_value_t<T>, ValueTypeT> &&
-    std::same_as<std::ranges::range_size_t<T>, std::size_t>;
+concept __IsMessage = std::ranges::sized_range<T>
+                   && std::ranges::contiguous_range<T>
+                   && std::same_as<std::ranges::range_value_t<T>, ValueTypeT>
+                   && std::same_as<std::ranges::range_size_t<T>, std::size_t>;
 
 /**
  * @brief Clamp size to a target unsigned integer type range.
@@ -65,17 +63,13 @@ concept __IsMessage =
  * @endcode
  */
 template <std::unsigned_integral TargetT>
-[[nodiscard]]
-constexpr TargetT __ClampMessageLength(std::size_t size) noexcept
+[[nodiscard]] constexpr TargetT __ClampMessageLength(std::size_t size) noexcept
 {
-    return static_cast<TargetT>(
-        std::min(
-            size,
-            static_cast<std::size_t>(std::numeric_limits<TargetT>::max())
-        )
-    );
+    return static_cast<TargetT>(std::min(
+        size,
+        static_cast<std::size_t>(std::numeric_limits<TargetT>::max())
+    ));
 }
-
 } /* namespace STM32::__Internal */
 
 #endif /* STM32_MESSAGE_HPP */

@@ -11,31 +11,29 @@
 #include <ranges>
 #include <utility>
 
-#include "config.hpp"
 #include "__internal/__utility.hpp"
-
+#include "config.hpp"
 #include "main.h"
 
 #if !defined(HAL_I2C_MODULE_ENABLED) /* module check */
-#error "HAL I2C module is not enabled!"
+    #error "HAL I2C module is not enabled!"
 #endif /* module check */
 
 #if !defined(HAL_DMA_MODULE_ENABLED) /* module check */
-#error "HAL DMA module is not enabled!"
+    #error "HAL DMA module is not enabled!"
 #endif /* module check */
 
 #if (USE_HAL_I2C_REGISTER_CALLBACKS != 1) /* module check */
-#error "HAL I2C callbacks are not enabled!"
+    #error "HAL I2C callbacks are not enabled!"
 #endif /* module check */
 
 namespace STM32 {
-
 /**
  * @enum I2cMemoryAddressSize, Size of memory/register address for I2C memory operations.
  */
 enum class I2cMemoryAddressSize {
-    Bits8 = I2C_MEMADD_SIZE_8BIT,   /**< 8-bit memory address (most sensors) */
-    Bits16 = I2C_MEMADD_SIZE_16BIT  /**< 16-bit memory address (EEPROMs) */
+    Bits8  = I2C_MEMADD_SIZE_8BIT, /**< 8-bit memory address (most sensors) */
+    Bits16 = I2C_MEMADD_SIZE_16BIT /**< 16-bit memory address (EEPROMs) */
 };
 
 /**
@@ -53,10 +51,7 @@ enum class I2cMemoryAddressSize {
  */
 template <std::uint32_t TimeoutV>
 struct I2cTimeout : __Internal::__Constant<std::uint32_t, TimeoutV> {
-    static_assert(
-        TimeoutV > 0,
-        "Timeout must be greater than zero"
-    );
+    static_assert(TimeoutV > 0, "Timeout must be greater than zero");
 };
 
 /**
@@ -73,10 +68,10 @@ struct I2cTimeout : __Internal::__Constant<std::uint32_t, TimeoutV> {
  * @endcode
  */
 template <typename T>
-concept IsI2cTimeout =
-    __Internal::__IsConstant<T> &&
-    std::same_as<typename T::ValueTypeT, std::uint32_t> &&
-    T::value > 0;
+concept IsI2cTimeout = __Internal::__IsConstant<T>
+                    && std::same_as<typename T::ValueTypeT, std::uint32_t>
+                    && T::value
+                     > 0;
 
 /**
  * @struct I2cDeviceAddress, A compile-time I2C device address.
@@ -102,7 +97,7 @@ concept IsI2cTimeout =
 template <std::uint16_t DeviceAddressV>
 struct I2cDeviceAddress {
     static_assert(
-        DeviceAddressV <= 0x7F,
+        DeviceAddressV <= 0X7F,
         "I2C device address must be a 7-bit address (0x00-0x7F)"
     );
     static constexpr std::uint16_t value = DeviceAddressV << 1;
@@ -124,8 +119,10 @@ struct I2cDeviceAddress {
  */
 template <typename T>
 concept IsI2cDeviceAddress = requires {
-    { T::value } -> std::convertible_to<std::uint16_t>;
-} && (T::value <= (0x7F << 1));
+    {
+        T::value
+    } -> std::convertible_to<std::uint16_t>;
+} && (T::value <= (0X7F << 1));
 
 /**
  * @struct I2cMemoryAddress, A compile-time memory/register address for I2C memory operations.
@@ -155,8 +152,14 @@ struct I2cMemoryAddress {
     static constexpr auto address{MemoryAddressV};
     static constexpr auto address_size{MemoryAddressSizeV};
     static_assert(
-        (MemoryAddressSizeV == I2cMemoryAddressSize::Bits8 && MemoryAddressV <= 0xFF) ||
-        (MemoryAddressSizeV == I2cMemoryAddressSize::Bits16 && MemoryAddressV <= 0xFFFF),
+        (MemoryAddressSizeV
+         == I2cMemoryAddressSize::Bits8
+         && MemoryAddressV
+         <= 0XFF)
+            || (MemoryAddressSizeV
+                == I2cMemoryAddressSize::Bits16
+                && MemoryAddressV
+                <= 0XFF'FF),
         "Memory address value exceeds the specified address size"
     );
 };
@@ -177,13 +180,14 @@ struct I2cMemoryAddress {
  * @endcode
  */
 template <typename T>
-concept IsI2cMemoryAddress =
-    requires {
-        { T::address } -> std::convertible_to<std::uint16_t>;
-        { T::address_size } -> std::convertible_to<I2cMemoryAddressSize>;
-    } &&
-    ((T::address_size == I2cMemoryAddressSize::Bits8 && T::address <= 0xFF) ||
-     (T::address_size == I2cMemoryAddressSize::Bits16 && T::address <= 0xFFFF));
+concept IsI2cMemoryAddress = requires {
+    {
+        T::address
+    } -> std::convertible_to<std::uint16_t>;
+    {
+        T::address_size
+    } -> std::convertible_to<I2cMemoryAddressSize>;
+} && ((T::address_size == I2cMemoryAddressSize::Bits8 && T::address <= 0XFF) || (T::address_size == I2cMemoryAddressSize::Bits16 && T::address <= 0XFF'FF));
 
 /**
  * @struct I2cMaxAttempts, A compile-time maximum attempts value for I2C operations.
@@ -200,10 +204,7 @@ concept IsI2cMemoryAddress =
  */
 template <std::size_t AttemptsV>
 struct I2cMaxAttempts : __Internal::__Constant<std::size_t, AttemptsV> {
-    static_assert(
-        AttemptsV > 0,
-        "Max attempts must be greater than zero"
-    );
+    static_assert(AttemptsV > 0, "Max attempts must be greater than zero");
 };
 
 /**
@@ -221,10 +222,10 @@ struct I2cMaxAttempts : __Internal::__Constant<std::size_t, AttemptsV> {
  * @endcode
  */
 template <typename T>
-concept IsI2cMaxAttempts =
-    __Internal::__IsConstant<T> &&
-    std::same_as<typename T::ValueTypeT, std::size_t> &&
-    T::value > 0;
+concept IsI2cMaxAttempts = __Internal::__IsConstant<T>
+                        && std::same_as<typename T::ValueTypeT, std::size_t>
+                        && T::value
+                         > 0;
 
 /**
  * @brief IsI2cMessage, A concept to check if a type is a valid I2C message buffer.
@@ -327,23 +328,39 @@ concept IsI2cMessage = __Internal::__IsMessage<T, std::uint8_t>;
 template <IsWorkingMode WorkingModeT, __Internal::__IsUniqueTag UniqueTagT>
 class I2c {
     using MasterTransmitCompleteCallbackT = __Internal::__CallbackManager<
-        I2C_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
-        HAL_I2C_RegisterCallback, HAL_I2C_UnRegisterCallback, HAL_I2C_MASTER_TX_COMPLETE_CB_ID
+        I2C_HandleTypeDef,
+        UniqueTagT,
+        STM32_UNIQUE_TAG,
+        HAL_I2C_RegisterCallback,
+        HAL_I2C_UnRegisterCallback,
+        HAL_I2C_MASTER_TX_COMPLETE_CB_ID
     >;
     using MasterReceiveCompleteCallbackT = __Internal::__CallbackManager<
-        I2C_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
-        HAL_I2C_RegisterCallback, HAL_I2C_UnRegisterCallback, HAL_I2C_MASTER_RX_COMPLETE_CB_ID
+        I2C_HandleTypeDef,
+        UniqueTagT,
+        STM32_UNIQUE_TAG,
+        HAL_I2C_RegisterCallback,
+        HAL_I2C_UnRegisterCallback,
+        HAL_I2C_MASTER_RX_COMPLETE_CB_ID
     >;
     using MemoryTransmitCompleteCallbackT = __Internal::__CallbackManager<
-        I2C_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
-        HAL_I2C_RegisterCallback, HAL_I2C_UnRegisterCallback, HAL_I2C_MEM_TX_COMPLETE_CB_ID
+        I2C_HandleTypeDef,
+        UniqueTagT,
+        STM32_UNIQUE_TAG,
+        HAL_I2C_RegisterCallback,
+        HAL_I2C_UnRegisterCallback,
+        HAL_I2C_MEM_TX_COMPLETE_CB_ID
     >;
     using MemoryReceiveCompleteCallbackT = __Internal::__CallbackManager<
-        I2C_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
-        HAL_I2C_RegisterCallback, HAL_I2C_UnRegisterCallback, HAL_I2C_MEM_RX_COMPLETE_CB_ID
+        I2C_HandleTypeDef,
+        UniqueTagT,
+        STM32_UNIQUE_TAG,
+        HAL_I2C_RegisterCallback,
+        HAL_I2C_UnRegisterCallback,
+        HAL_I2C_MEM_RX_COMPLETE_CB_ID
     >;
-public:
 
+public:
     /**
      * @brief Construct I2c class.
      * 
@@ -352,21 +369,21 @@ public:
      * @note HAL callbacks are automatically registered via RAII.
      */
     explicit I2c(I2C_HandleTypeDef& handle) noexcept
-      : m_handle{handle},
-        m_master_transmit_complete_callback{handle},
-        m_master_receive_complete_callback{handle},
-        m_memory_transmit_complete_callback{handle},
-        m_memory_receive_complete_callback{handle}
+      : m_handle{handle}
+      , m_master_transmit_complete_callback{handle}
+      , m_master_receive_complete_callback{handle}
+      , m_memory_transmit_complete_callback{handle}
+      , m_memory_receive_complete_callback{handle}
     { }
 
     /**
      * @defgroup Deleted copy and move members.
      * @{
      */
-    I2c(const I2c&) = delete;
+    I2c(const I2c&)            = delete;
     I2c& operator=(const I2c&) = delete;
-    I2c(I2c&&) = delete;
-    I2c& operator=(I2c&&) = delete;
+    I2c(I2c&&)                 = delete;
+    I2c& operator=(I2c&&)      = delete;
     /** @} */
 
     /**
@@ -379,8 +396,7 @@ public:
     /**
      * @returns I2C handle reference.
      */
-    [[nodiscard]]
-    auto&& GetHandle(this auto&& self) noexcept
+    [[nodiscard]] auto&& GetHandle(this auto&& self) noexcept
     {
         return std::forward<decltype(self)>(self).m_handle;
     }
@@ -402,21 +418,24 @@ public:
      */
     template <
         IsI2cDeviceAddress DeviceAddressT,
-        IsWorkingMode RxWorkingModeT = WorkingModeT,
-        IsI2cTimeout TimeoutV = I2cTimeout<100>
+        IsWorkingMode      RxWorkingModeT = WorkingModeT,
+        IsI2cTimeout       TimeoutV       = I2cTimeout<100>
     >
-    bool ReceiveTo(
-        IsI2cMessage auto& rx_message
-    ) noexcept
+    bool ReceiveTo(IsI2cMessage auto& rx_message) noexcept
     requires std::same_as<RxWorkingModeT, WorkingMode::Blocking>
     {
-        return (HAL_OK == HAL_I2C_Master_Receive(
-            &m_handle,
-            DeviceAddressT::value,
-            std::ranges::data(rx_message),
-            __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message)),
-            TimeoutV::value
-        ));
+        return (
+            HAL_OK
+            == HAL_I2C_Master_Receive(
+                &m_handle,
+                DeviceAddressT::value,
+                std::ranges::data(rx_message),
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(rx_message)
+                ),
+                TimeoutV::value
+            )
+        );
     }
 
     /**
@@ -434,13 +453,15 @@ public:
      */
     template <
         IsI2cDeviceAddress DeviceAddressT,
-        IsWorkingMode RxWorkingModeT = WorkingModeT
+        IsWorkingMode      RxWorkingModeT = WorkingModeT
     >
     bool ReceiveTo(
         IsI2cMessage auto& rx_message,
-        CallbackT&& complete_callback = [](){}
+        CallbackT&&        complete_callback =
+            []() {
+            }
     ) noexcept
-    requires (!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
+    requires(!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
     {
         HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<RxWorkingModeT, WorkingMode::Interrupt>) {
@@ -448,18 +469,22 @@ public:
                 &m_handle,
                 DeviceAddressT::value,
                 std::ranges::data(rx_message),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(rx_message)
+                )
             );
         } else if constexpr (std::same_as<RxWorkingModeT, WorkingMode::DMA>) {
             status = HAL_I2C_Master_Receive_DMA(
                 &m_handle,
                 DeviceAddressT::value,
                 std::ranges::data(rx_message),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(rx_message)
+                )
             );
         }
         const bool started = (HAL_OK == status);
-        if (started){
+        if (started) {
             m_master_receive_complete_callback.Set(
                 std::move(complete_callback)
             );
@@ -484,21 +509,24 @@ public:
      */
     template <
         IsI2cDeviceAddress DeviceAddressT,
-        IsWorkingMode TxWorkingModeT = WorkingModeT,
-        IsI2cTimeout TimeoutV = I2cTimeout<100>
+        IsWorkingMode      TxWorkingModeT = WorkingModeT,
+        IsI2cTimeout       TimeoutV       = I2cTimeout<100>
     >
-    bool Transmit(
-        const IsI2cMessage auto& tx_message
-    ) noexcept
+    bool Transmit(const IsI2cMessage auto& tx_message) noexcept
     requires std::same_as<TxWorkingModeT, WorkingMode::Blocking>
     {
-        return (HAL_OK == HAL_I2C_Master_Transmit(
-            &m_handle,
-            DeviceAddressT::value,
-            const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
-            __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message)),
-            TimeoutV::value
-        ));
+        return (
+            HAL_OK
+            == HAL_I2C_Master_Transmit(
+                &m_handle,
+                DeviceAddressT::value,
+                const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(tx_message)
+                ),
+                TimeoutV::value
+            )
+        );
     }
 
     /**
@@ -516,13 +544,15 @@ public:
      */
     template <
         IsI2cDeviceAddress DeviceAddressT,
-        IsWorkingMode TxWorkingModeT = WorkingModeT
+        IsWorkingMode      TxWorkingModeT = WorkingModeT
     >
     bool Transmit(
         const IsI2cMessage auto& tx_message,
-        CallbackT&& complete_callback = [](){}
+        CallbackT&&              complete_callback =
+            []() {
+            }
     ) noexcept
-    requires (!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
+    requires(!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
     {
         HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<TxWorkingModeT, WorkingMode::Interrupt>) {
@@ -530,18 +560,22 @@ public:
                 &m_handle,
                 DeviceAddressT::value,
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(tx_message)
+                )
             );
         } else if constexpr (std::same_as<TxWorkingModeT, WorkingMode::DMA>) {
             status = HAL_I2C_Master_Transmit_DMA(
                 &m_handle,
                 DeviceAddressT::value,
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(tx_message)
+                )
             );
         }
         const bool started = (HAL_OK == status);
-        if (started){
+        if (started) {
             m_master_transmit_complete_callback.Set(
                 std::move(complete_callback)
             );
@@ -568,23 +602,26 @@ public:
     template <
         IsI2cDeviceAddress DeviceAddressT,
         IsI2cMemoryAddress MemoryAddressT,
-        IsWorkingMode RxWorkingModeT = WorkingModeT,
-        IsI2cTimeout TimeoutV = I2cTimeout<100>
+        IsWorkingMode      RxWorkingModeT = WorkingModeT,
+        IsI2cTimeout       TimeoutV       = I2cTimeout<100>
     >
-    bool MemoryReadTo(
-        IsI2cMessage auto& rx_message
-    ) noexcept
+    bool MemoryReadTo(IsI2cMessage auto& rx_message) noexcept
     requires std::same_as<RxWorkingModeT, WorkingMode::Blocking>
     {
-        return (HAL_OK == HAL_I2C_Mem_Read(
-            &m_handle,
-            DeviceAddressT::value,
-            MemoryAddressT::address,
-            std::to_underlying(MemoryAddressT::address_size),
-            std::ranges::data(rx_message),
-            __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message)),
-            TimeoutV::value
-        ));
+        return (
+            HAL_OK
+            == HAL_I2C_Mem_Read(
+                &m_handle,
+                DeviceAddressT::value,
+                MemoryAddressT::address,
+                std::to_underlying(MemoryAddressT::address_size),
+                std::ranges::data(rx_message),
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(rx_message)
+                ),
+                TimeoutV::value
+            )
+        );
     }
 
     /**
@@ -604,13 +641,15 @@ public:
     template <
         IsI2cDeviceAddress DeviceAddressT,
         IsI2cMemoryAddress MemoryAddressT,
-        IsWorkingMode RxWorkingModeT = WorkingModeT
+        IsWorkingMode      RxWorkingModeT = WorkingModeT
     >
     bool MemoryReadTo(
         IsI2cMessage auto& rx_message,
-        CallbackT&& complete_callback = [](){}
+        CallbackT&&        complete_callback =
+            []() {
+            }
     ) noexcept
-    requires (!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
+    requires(!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
     {
         HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<RxWorkingModeT, WorkingMode::Interrupt>) {
@@ -620,7 +659,9 @@ public:
                 MemoryAddressT::address,
                 std::to_underlying(MemoryAddressT::address_size),
                 std::ranges::data(rx_message),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(rx_message)
+                )
             );
         } else if constexpr (std::same_as<RxWorkingModeT, WorkingMode::DMA>) {
             status = HAL_I2C_Mem_Read_DMA(
@@ -629,11 +670,13 @@ public:
                 MemoryAddressT::address,
                 std::to_underlying(MemoryAddressT::address_size),
                 std::ranges::data(rx_message),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(rx_message)
+                )
             );
         }
         const bool started = (HAL_OK == status);
-        if (started){
+        if (started) {
             m_memory_receive_complete_callback.Set(
                 std::move(complete_callback)
             );
@@ -660,23 +703,26 @@ public:
     template <
         IsI2cDeviceAddress DeviceAddressT,
         IsI2cMemoryAddress MemoryAddressT,
-        IsWorkingMode TxWorkingModeT = WorkingModeT,
-        IsI2cTimeout TimeoutV = I2cTimeout<100>
+        IsWorkingMode      TxWorkingModeT = WorkingModeT,
+        IsI2cTimeout       TimeoutV       = I2cTimeout<100>
     >
-    bool MemoryWrite(
-        const IsI2cMessage auto& tx_message
-    ) noexcept
+    bool MemoryWrite(const IsI2cMessage auto& tx_message) noexcept
     requires std::same_as<TxWorkingModeT, WorkingMode::Blocking>
     {
-        return (HAL_OK == HAL_I2C_Mem_Write(
-            &m_handle,
-            DeviceAddressT::value,
-            MemoryAddressT::address,
-            std::to_underlying(MemoryAddressT::address_size),
-            const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
-            __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message)),
-            TimeoutV::value
-        ));
+        return (
+            HAL_OK
+            == HAL_I2C_Mem_Write(
+                &m_handle,
+                DeviceAddressT::value,
+                MemoryAddressT::address,
+                std::to_underlying(MemoryAddressT::address_size),
+                const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(tx_message)
+                ),
+                TimeoutV::value
+            )
+        );
     }
 
     /**
@@ -696,13 +742,15 @@ public:
     template <
         IsI2cDeviceAddress DeviceAddressT,
         IsI2cMemoryAddress MemoryAddressT,
-        IsWorkingMode TxWorkingModeT = WorkingModeT
+        IsWorkingMode      TxWorkingModeT = WorkingModeT
     >
     bool MemoryWrite(
         const IsI2cMessage auto& tx_message,
-        CallbackT&& complete_callback = [](){}
+        CallbackT&&              complete_callback =
+            []() {
+            }
     ) noexcept
-    requires (!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
+    requires(!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
     {
         HAL_StatusTypeDef status = HAL_ERROR;
         if constexpr (std::same_as<TxWorkingModeT, WorkingMode::Interrupt>) {
@@ -712,7 +760,9 @@ public:
                 MemoryAddressT::address,
                 std::to_underlying(MemoryAddressT::address_size),
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(tx_message)
+                )
             );
         } else if constexpr (std::same_as<TxWorkingModeT, WorkingMode::DMA>) {
             status = HAL_I2C_Mem_Write_DMA(
@@ -721,11 +771,13 @@ public:
                 MemoryAddressT::address,
                 std::to_underlying(MemoryAddressT::address_size),
                 const_cast<std::uint8_t*>(std::ranges::data(tx_message)),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
+                __Internal::__ClampMessageLength<std::uint16_t>(
+                    std::ranges::size(tx_message)
+                )
             );
         }
         const bool started = (HAL_OK == status);
-        if (started){
+        if (started) {
             m_memory_transmit_complete_callback.Set(
                 std::move(complete_callback)
             );
@@ -748,28 +800,29 @@ public:
      */
     template <
         IsI2cDeviceAddress DeviceAddressT,
-        IsI2cTimeout TimeoutT = I2cTimeout<100>,
-        IsI2cMaxAttempts MaxAttemptsT = I2cMaxAttempts<3>
+        IsI2cTimeout       TimeoutT     = I2cTimeout<100>,
+        IsI2cMaxAttempts   MaxAttemptsT = I2cMaxAttempts<3>
     >
-    [[nodiscard]]
-    bool IsDeviceReady() noexcept
+    [[nodiscard]] bool IsDeviceReady() noexcept
     {
-        return (HAL_OK == HAL_I2C_IsDeviceReady(
-            &m_handle,
-            DeviceAddressT::value,
-            MaxAttemptsT::value,
-            TimeoutT::value
-        ));
+        return (
+            HAL_OK
+            == HAL_I2C_IsDeviceReady(
+                &m_handle,
+                DeviceAddressT::value,
+                MaxAttemptsT::value,
+                TimeoutT::value
+            )
+        );
     }
 
 private:
-    I2C_HandleTypeDef& m_handle;
+    I2C_HandleTypeDef&              m_handle;
     MasterTransmitCompleteCallbackT m_master_transmit_complete_callback;
-    MasterReceiveCompleteCallbackT m_master_receive_complete_callback;
+    MasterReceiveCompleteCallbackT  m_master_receive_complete_callback;
     MemoryTransmitCompleteCallbackT m_memory_transmit_complete_callback;
-    MemoryReceiveCompleteCallbackT m_memory_receive_complete_callback;
+    MemoryReceiveCompleteCallbackT  m_memory_receive_complete_callback;
 };
-
 } /* namespace STM32 */
 
 #endif /* STM32_I2C_HPP */

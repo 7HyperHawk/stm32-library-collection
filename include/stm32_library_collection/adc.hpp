@@ -4,21 +4,20 @@
 #ifndef STM32_ADC_HPP
 #define STM32_ADC_HPP
 
+#include <cmath>
+
 #include <algorithm>
 #include <array>
-#include <cmath>
 #include <utility>
 
 #include "__internal/__utility.hpp"
-
 #include "main.h"
 
 #if !defined(HAL_ADC_MODULE_ENABLED) /* module check */
-#error "HAL ADC module is not enabled!"
+    #error "HAL ADC module is not enabled!"
 #endif /* module check */
 
 namespace STM32 {
-
 /**
  * @namespace AdcResolution, Tag types for ADC resolution configuration.
  * 
@@ -26,7 +25,6 @@ namespace STM32 {
  * The resolution determines the maximum raw value the ADC can produce.
  */
 namespace AdcResolution {
-
 /**
  * @struct Resolution12Bit, Tag for 12-bit ADC resolution.
  * 
@@ -53,7 +51,6 @@ struct Resolution10Bit {
 struct Resolution8Bit {
     static constexpr double resolution{255.};
 };
-
 } /* namespace AdcResolution */
 
 /**
@@ -70,11 +67,11 @@ struct Resolution8Bit {
  * @endcode
  */
 template <typename T>
-concept IsAdcResolution =
-    std::same_as<std::remove_cv_t<decltype(T::resolution)>, double> &&
-    requires {
-        T::resolution;
-    };
+concept IsAdcResolution = std::same_as<
+                              std::remove_cv_t<decltype(T::resolution)>,
+                              double
+                          >
+                       && requires { T::resolution; };
 
 /**
  * @struct AdcOutputMax, A utility struct to define the output value range for ADC.
@@ -95,7 +92,8 @@ concept IsAdcResolution =
  * @endcode
  */
 template <std::uint32_t MaxV>
-struct AdcOutputMax : __Internal::__Range<double, 0., static_cast<double>(MaxV)> {};
+struct AdcOutputMax
+  : __Internal::__Range<double, 0., static_cast<double>(MaxV)> { };
 
 /**
  * @brief IsAdcOutputMax, A concept to check if a type is a AdcOutputMax.
@@ -111,9 +109,8 @@ struct AdcOutputMax : __Internal::__Range<double, 0., static_cast<double>(MaxV)>
  * @endcode
  */
 template <typename T>
-concept IsAdcOutputMax =
-    __Internal::__IsRange<T> &&
-    std::same_as<typename T::ValueTypeT, double>;
+concept IsAdcOutputMax = __Internal::__IsRange<T>
+                      && std::same_as<typename T::ValueTypeT, double>;
 
 /**
  * @struct AdcMedianFilterSize, A utility struct to configure median filter size.
@@ -136,10 +133,7 @@ concept IsAdcOutputMax =
  */
 template <std::uint32_t SizeV>
 struct AdcMedianFilterSize : __Internal::__Constant<std::uint32_t, SizeV> {
-    static_assert(
-        SizeV % 2 != 0,
-        "Median filter size must be an odd number!"
-    );
+    static_assert(SizeV % 2 != 0, "Median filter size must be an odd number!");
     static_assert(
         1 <= SizeV,
         "Median filter size must be greater or equal to 1!"
@@ -160,11 +154,13 @@ struct AdcMedianFilterSize : __Internal::__Constant<std::uint32_t, SizeV> {
  * @endcode
  */
 template <typename T>
-concept IsAdcMedianFilterSize =
-    __Internal::__IsConstant<T> &&
-    std::same_as<typename T::ValueTypeT, std::uint32_t> &&
-    (T::value % 2 != 0) &&
-    (1 <= T::value);
+concept IsAdcMedianFilterSize = __Internal::__IsConstant<T>
+                             && std::same_as<
+                                    typename T::ValueTypeT,
+                                    std::uint32_t
+                             >
+                             && (T::value % 2 != 0)
+                             && (1 <= T::value);
 
 /**
  * @struct AdcTimeout, A utility struct to configure ADC conversion timeout.
@@ -197,9 +193,8 @@ struct AdcTimeout : __Internal::__Constant<std::uint32_t, TimeoutV> { };
  * @endcode
  */
 template <typename T>
-concept IsAdcTimeout =
-    __Internal::__IsConstant<T> &&
-    std::same_as<typename T::ValueTypeT, std::uint32_t>;
+concept IsAdcTimeout = __Internal::__IsConstant<T>
+                    && std::same_as<typename T::ValueTypeT, std::uint32_t>;
 
 /**
  * @struct AdcConfig, A utility struct to bundle all ADC configuration parameters.
@@ -221,16 +216,19 @@ concept IsAdcTimeout =
  * @endcode
  */
 template <
-    IsAdcOutputMax AdcOutputMaxT,
-    IsAdcResolution AdcResolutionT,
+    IsAdcOutputMax        AdcOutputMaxT,
+    IsAdcResolution       AdcResolutionT,
     IsAdcMedianFilterSize AdcMedianFilterSizeT,
-    IsAdcTimeout AdcTimeoutT
+    IsAdcTimeout          AdcTimeoutT
 >
-struct AdcConfig : AdcOutputMaxT, AdcResolutionT, AdcMedianFilterSizeT, AdcTimeoutT {
-    using OutputRangeT = AdcOutputMaxT;
-    using ResolutionT = AdcResolutionT;
+struct AdcConfig : AdcOutputMaxT,
+                   AdcResolutionT,
+                   AdcMedianFilterSizeT,
+                   AdcTimeoutT {
+    using OutputRangeT      = AdcOutputMaxT;
+    using ResolutionT       = AdcResolutionT;
     using MedianFilterSizeT = AdcMedianFilterSizeT;
-    using TimeoutT = AdcTimeoutT;
+    using TimeoutT          = AdcTimeoutT;
 };
 
 /**
@@ -252,19 +250,18 @@ struct AdcConfig : AdcOutputMaxT, AdcResolutionT, AdcMedianFilterSizeT, AdcTimeo
  * @endcode
  */
 template <typename T>
-concept IsAdcConfig =
-    IsAdcOutputMax<typename T::OutputRangeT> &&
-    IsAdcResolution<typename T::ResolutionT> &&
-    IsAdcMedianFilterSize<typename T::MedianFilterSizeT> &&
-    IsAdcTimeout<typename T::TimeoutT> &&
-    requires {
-        typename T::OutputRangeT;
-        typename T::ResolutionT;
-        typename T::MedianFilterSizeT;
-        typename T::TimeoutT;
-        T::OutputRangeT::max_value;
-        T::ResolutionT::resolution;
-    };
+concept IsAdcConfig = IsAdcOutputMax<typename T::OutputRangeT>
+                   && IsAdcResolution<typename T::ResolutionT>
+                   && IsAdcMedianFilterSize<typename T::MedianFilterSizeT>
+                   && IsAdcTimeout<typename T::TimeoutT>
+                   && requires {
+                          typename T::OutputRangeT;
+                          typename T::ResolutionT;
+                          typename T::MedianFilterSizeT;
+                          typename T::TimeoutT;
+                          T::OutputRangeT::max_value;
+                          T::ResolutionT::resolution;
+                      };
 
 /**
  * @class Adc, A class to manage ADC functionality on STM32 microcontrollers.
@@ -303,41 +300,39 @@ concept IsAdcConfig =
  * @endcode
  */
 template <
-    IsAdcConfig AdcConfigT =
-        AdcConfig<
-            AdcOutputMax<100>,
-            AdcResolution::Resolution12Bit,
-            AdcMedianFilterSize<5>,
-            AdcTimeout<5'000>
-        >
+    IsAdcConfig AdcConfigT = AdcConfig<
+        AdcOutputMax<100>,
+        AdcResolution::Resolution12Bit,
+        AdcMedianFilterSize<5>,
+        AdcTimeout<5'000>
+    >
 >
 class Adc {
 public:
-
     /**
      * @brief Constructor for Adc class.
      * 
      * @param handle        Reference to ADC handle.
      */
     explicit Adc(ADC_HandleTypeDef& handle) noexcept
-    : m_handle{handle}
+      : m_handle{handle}
     { }
 
     /**
      * @defgroup Deleted copy and move members.
      * @{
      */
-    Adc(const Adc&) = delete;
+    Adc(const Adc&)            = delete;
     Adc& operator=(const Adc&) = delete;
-    Adc(Adc&&) = delete;
-    Adc& operator=(Adc&&) = delete;
+    Adc(Adc&&)                 = delete;
+    Adc& operator=(Adc&&)      = delete;
+
     /** @} */
 
     /**
      * @returns ADC handle reference.
      */
-    [[nodiscard]]
-    auto&& GetHandle(this auto&& self) noexcept
+    [[nodiscard]] auto&& GetHandle(this auto&& self) noexcept
     {
         return std::forward<decltype(self)>(self).m_handle;
     }
@@ -352,13 +347,13 @@ public:
      * @note Returns 0 if ADC start or conversion fails.
      * @note Use Get() for filtered and scaled output.
      */
-    [[nodiscard]]
-    std::uint32_t GetRaw() const noexcept
+    [[nodiscard]] std::uint32_t GetRaw() const noexcept
     {
-        if (HAL_ADC_Start(&m_handle) != HAL_OK){
+        if (HAL_ADC_Start(&m_handle) != HAL_OK) {
             return 0;
         }
-        if (HAL_ADC_PollForConversion(&m_handle , AdcConfigT::TimeoutT::value) != HAL_OK){
+        if (HAL_ADC_PollForConversion(&m_handle, AdcConfigT::TimeoutT::value)
+            != HAL_OK) {
             HAL_ADC_Stop(&m_handle);
             return 0;
         }
@@ -379,21 +374,27 @@ public:
      *
      * @note Partial failures are handled gracefully using available samples.
      */
-    [[nodiscard]]
-    std::uint32_t Get() const noexcept
+    [[nodiscard]] std::uint32_t Get() const noexcept
     {
-        std::array<std::uint32_t, AdcConfigT::MedianFilterSizeT::value> adc_values{};
+        std::array<std::uint32_t, AdcConfigT::MedianFilterSizeT::value>
+                    adc_values{};
         std::size_t filled_size{};
-        for (std::size_t i{}; i < adc_values.size(); ++i){
-            if (HAL_ADC_Start(&m_handle) != HAL_OK){
+        for (std::size_t i{}; i < adc_values.size(); ++i) {
+            if (HAL_ADC_Start(&m_handle) != HAL_OK) {
                 continue;
             }
-            if (HAL_ADC_PollForConversion(&m_handle , AdcConfigT::TimeoutT::value) == HAL_OK){
-                adc_values[filled_size++] = ConvertToOutput(HAL_ADC_GetValue(&m_handle));
+            if (HAL_ADC_PollForConversion(
+                    &m_handle,
+                    AdcConfigT::TimeoutT::value
+                )
+                == HAL_OK) {
+                adc_values[filled_size++] = ConvertToOutput(
+                    HAL_ADC_GetValue(&m_handle)
+                );
             }
             HAL_ADC_Stop(&m_handle);
         }
-        if (filled_size == 0){
+        if (filled_size == 0) {
             return 0;
         }
         std::ranges::sort(adc_values.begin(), adc_values.begin() + filled_size);
@@ -413,15 +414,14 @@ private:
     constexpr auto ConvertToOutput(double adc_value) const noexcept
     {
         const double scaled{
-            (adc_value * AdcConfigT::OutputRangeT::range_size) /
-            AdcConfigT::ResolutionT::resolution
+            (adc_value * AdcConfigT::OutputRangeT::range_size)
+            / AdcConfigT::ResolutionT::resolution
         };
         return static_cast<std::uint32_t>(
             std::round(scaled) + AdcConfigT::OutputRangeT::min_value
         );
     }
 };
-
 } /* namespace STM32 */
 
 #endif /* STM32_ADC_HPP */
