@@ -1,0 +1,32 @@
+# SPDX-FileCopyrightText: Copyright (c) 2022-2026 Oğuz Toraman <oguz.toraman@tutanota.com>
+# SPDX-License-Identifier: LGPL-3.0-only
+
+name: Check Source Code Formatting
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check_format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout.
+        uses: actions/checkout@v4
+      - name: Build Container Image.
+        run: docker build -t stm32-dev -f Containerfile .
+      - name: Run Formatter.
+        run: |
+          docker run --rm -v "$PWD:/project" stm32-dev \
+            sh -c "cmake -G Ninja -B /tmp/build && cmake --build /tmp/build --target format"
+      - name: Check for Formatting Changes.
+        run: |
+          if ! git diff --exit-code; then
+            echo "::error::Source code is not properly formatted. Run the 'format' target and commit the changes."
+            exit 1
+          fi
