@@ -26,6 +26,7 @@ set(STM32LibraryCollection_HEADER_FILES
     ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__unique_tag.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__utility.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/adc.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/bno055.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/config.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/crc16.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/dac.hpp

@@ -2,6 +2,8 @@
 
 ## Next Release
 
++ **[ENHANCEMENT]** Bno055: Add Bno055 class to read orientation and acceleration from the BNO055 sensor over I2C.
+
 + **[ENHANCEMENT]** Exti: Add Exti class to capture external interrupts and invoke user callbacks.
 
 + **[DOCUMENTATION]** Docs: Remove checklist from pull request template.
