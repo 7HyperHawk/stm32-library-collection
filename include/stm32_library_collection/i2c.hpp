@@ -443,8 +443,14 @@ struct __I2cMemoryReceiveOperation {
  * @note The completion callback runs in the peripheral interrupt and cannot
  *       start the next transfer; sequence transfers from task context.
  * @note A non-blocking call returns false when a transfer is already running,
- *       when another object on this peripheral owns the completion slot, or
- *       when HAL refused to start.
+ *       when another object owns this peripheral's completion slot - a second
+ *       wrapper over one handle, whatever tag it carries - or when HAL refused
+ *       to start.
+ * @note A transfer HAL ends with an error or an abort frees its slot without
+ *       running the completion handler, so the next call is accepted. Hearing
+ *       about the failure stays with your own error callback.
+ * @note A receive buffer must be writable. A const one is a compile error,
+ *       because the hardware stores into it.
  *
  * @example Usage:
  * @code {.cpp}
@@ -500,30 +506,35 @@ struct __I2cMemoryReceiveOperation {
  */
 template <IsWorkingMode WorkingModeT, __Internal::__IsUniqueTag UniqueTagT>
 class I2c {
+    using I2cTerminalIdsT = __Internal::__TransferTerminalIds<
+        HAL_I2C_ERROR_CB_ID, HAL_I2C_ABORT_CB_ID
+    >;
     using MasterTransmitT = __Internal::__AsyncTransfer<
         I2C_HandleTypeDef, std::uint8_t,
         __Internal::__I2cMasterTransmitOperation, UniqueTagT,
         HAL_I2C_RegisterCallback, HAL_I2C_UnRegisterCallback,
-        HAL_I2C_MASTER_TX_COMPLETE_CB_ID, std::uint16_t
+        HAL_I2C_MASTER_TX_COMPLETE_CB_ID, &HAL_I2C_ErrorCallback,
+        I2cTerminalIdsT, std::uint16_t
     >;
     using MasterReceiveT = __Internal::__AsyncTransfer<
         I2C_HandleTypeDef, std::uint8_t,
         __Internal::__I2cMasterReceiveOperation, UniqueTagT,
         HAL_I2C_RegisterCallback, HAL_I2C_UnRegisterCallback,
-        HAL_I2C_MASTER_RX_COMPLETE_CB_ID, std::uint16_t
+        HAL_I2C_MASTER_RX_COMPLETE_CB_ID, &HAL_I2C_ErrorCallback,
+        I2cTerminalIdsT, std::uint16_t
     >;
     using MemoryTransmitT = __Internal::__AsyncTransfer<
         I2C_HandleTypeDef, std::uint8_t,
         __Internal::__I2cMemoryTransmitOperation, UniqueTagT,
         HAL_I2C_RegisterCallback, HAL_I2C_UnRegisterCallback,
-        HAL_I2C_MEM_TX_COMPLETE_CB_ID,
+        HAL_I2C_MEM_TX_COMPLETE_CB_ID, &HAL_I2C_ErrorCallback, I2cTerminalIdsT,
         std::uint16_t, std::uint16_t, std::uint16_t
     >;
     using MemoryReceiveT = __Internal::__AsyncTransfer<
         I2C_HandleTypeDef, std::uint8_t,
         __Internal::__I2cMemoryReceiveOperation, UniqueTagT,
         HAL_I2C_RegisterCallback, HAL_I2C_UnRegisterCallback,
-        HAL_I2C_MEM_RX_COMPLETE_CB_ID,
+        HAL_I2C_MEM_RX_COMPLETE_CB_ID, &HAL_I2C_ErrorCallback, I2cTerminalIdsT,
         std::uint16_t, std::uint16_t, std::uint16_t
     >;
 public:
@@ -626,7 +637,7 @@ public:
     ) noexcept
     requires (!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
     {
-        return m_master_receive.template Start<RxWorkingModeT>(
+        return m_master_receive.template StartReceive<RxWorkingModeT>(
             std::forward<decltype(rx_message)>(rx_message),
             std::move(complete_callback),
             DeviceAddressT::value
@@ -690,7 +701,7 @@ public:
     ) noexcept
     requires (!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
     {
-        return m_master_transmit.template Start<TxWorkingModeT>(
+        return m_master_transmit.template StartTransmit<TxWorkingModeT>(
             std::forward<decltype(tx_message)>(tx_message),
             std::move(complete_callback),
             DeviceAddressT::value
@@ -760,7 +771,7 @@ public:
     ) noexcept
     requires (!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
     {
-        return m_memory_receive.template Start<RxWorkingModeT>(
+        return m_memory_receive.template StartReceive<RxWorkingModeT>(
             std::forward<decltype(rx_message)>(rx_message),
             std::move(complete_callback),
             DeviceAddressT::value,
@@ -832,7 +843,7 @@ public:
     ) noexcept
     requires (!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
     {
-        return m_memory_transmit.template Start<TxWorkingModeT>(
+        return m_memory_transmit.template StartTransmit<TxWorkingModeT>(
             std::forward<decltype(tx_message)>(tx_message),
             std::move(complete_callback),
             DeviceAddressT::value,

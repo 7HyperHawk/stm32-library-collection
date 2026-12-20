@@ -35,11 +35,16 @@ namespace __Internal {
  * 
  * @note This is an internal class. Do not use directly in application code.
  *
- * @warning Use it for events that are not transfers (error, half-complete,
- *         abort, timer capture). A buffer transfer needs __AsyncTransfer,
+ * @warning Use it for events that are not transfers (half-complete, timer
+ *         capture, MCPWM period). A buffer transfer needs __AsyncTransfer,
  *         which also claims the slot and installs the callback before HAL is
  *         asked to start. Registering a completion id here instead would
  *         silently take that slot from a peripheral object.
+ *
+ * @warning __AsyncTransfer also claims the error and abort ids of every handle
+ *         it holds a transfer on, because a transfer that ends in one of those
+ *         must still give its slot back. Do not register those ids here for
+ *         such a handle; see __AsyncTransfer.
  *
  * @example Usage Pattern:
  *
@@ -48,27 +53,27 @@ namespace __Internal {
  * class MyPeripheral {
  *     // Auto-registering event callbacks - independent static storage per
  *     // combination of template parameters.
- *     using ErrorCallbackT = __Internal::__CallbackManager<
- *         HAL_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
- *         HAL_XXX_RegisterCallback, HAL_XXX_UnRegisterCallback,
- *         HAL_XXX_ERROR_CB_ID
- *     >;
  *     using HalfCompleteCallbackT = __Internal::__CallbackManager<
  *         HAL_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
  *         HAL_XXX_RegisterCallback, HAL_XXX_UnRegisterCallback,
  *         HAL_XXX_RX_HALF_COMPLETE_CB_ID
  *     >;
+ *     using CaptureCallbackT = __Internal::__CallbackManager<
+ *         HAL_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
+ *         HAL_XXX_RegisterCallback, HAL_XXX_UnRegisterCallback,
+ *         HAL_XXX_CAPTURE_CB_ID
+ *     >;
  *
- *     ErrorCallbackT m_error_callback;          // Member - auto registers
- *     HalfCompleteCallbackT m_half_callback;    // and unregisters
+ *     HalfCompleteCallbackT m_half_callback;    // Member - auto registers
+ *     CaptureCallbackT m_capture_callback;      // and unregisters
  *
  * public:
  *
  *     // Constructor just initializes callback members - no manual HAL calls!
  *     explicit MyPeripheral(HAL_HandleTypeDef& handle) noexcept
  *       : m_handle{handle},
- *         m_error_callback{handle},
- *         m_half_callback{handle}
+ *         m_half_callback{handle},
+ *         m_capture_callback{handle}
  *     { }
  *
  *     // Destructor is trivial - RAII handles cleanup!
@@ -76,9 +81,9 @@ namespace __Internal {
  *
  *     // Events are stored, not started: there is no buffer and no transfer to
  *     // claim here. Set() replaces the previous handler.
- *     void SetErrorHandler(CallbackT&& callback) noexcept
+ *     void SetHalfCompleteHandler(CallbackT&& callback) noexcept
  *     {
- *         m_error_callback.Set(std::move(callback));
+ *         m_half_callback.Set(std::move(callback));
  *     }
  *
  *     // A transfer of a buffer is a different question, and it belongs to
@@ -87,9 +92,11 @@ namespace __Internal {
  *     //     using TransmitT = __Internal::__AsyncTransfer<
  *     //         HAL_HandleTypeDef, std::uint8_t, TransmitOpT, UniqueTagT,
  *     //         HAL_XXX_RegisterCallback, HAL_XXX_UnRegisterCallback,
- *     //         HAL_XXX_TX_COMPLETE_CB_ID>;
+ *     //         HAL_XXX_TX_COMPLETE_CB_ID, &HAL_XXX_ErrorCallback,
+ *     //         __Internal::__TransferTerminalIds<HAL_XXX_ERROR_CB_ID,
+ *     //                                           HAL_XXX_ABORT_CB_ID>>;
  *     //
- *     //     return m_transmit.template Start<WorkingModeT>(
+ *     //     return m_transmit.template StartTransmit<WorkingModeT>(
  *     //         buffer, std::move(complete_callback)
  *     //     );
  *

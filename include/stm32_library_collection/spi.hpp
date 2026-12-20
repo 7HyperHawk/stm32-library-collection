@@ -200,8 +200,14 @@ struct __SpiTransmitReceiveOperation {
  * @note The completion callback runs in the peripheral interrupt and cannot
  *       start the next transfer; sequence transfers from task context.
  * @note A non-blocking call returns false when a transfer is already running,
- *       when another object on this peripheral owns the completion slot, or
- *       when HAL refused to start.
+ *       when another object owns this peripheral's completion slot - a second
+ *       wrapper over one handle, whatever tag it carries - or when HAL refused
+ *       to start.
+ * @note A transfer HAL ends with an error or an abort frees its slot without
+ *       running the completion handler, so the next call is accepted. Hearing
+ *       about the failure stays with your own error callback.
+ * @note A receive buffer must be writable. A const one is a compile error,
+ *       because the hardware stores into it.
  *
  * @example Usage:
  * @code {.cpp}
@@ -240,23 +246,26 @@ struct __SpiTransmitReceiveOperation {
 
 template <IsWorkingMode WorkingModeT, __Internal::__IsUniqueTag UniqueTagT>
 class Spi {
+    using SpiTerminalIdsT = __Internal::__TransferTerminalIds<
+        HAL_SPI_ERROR_CB_ID, HAL_SPI_ABORT_CB_ID
+    >;
     using TransmitT = __Internal::__AsyncTransfer<
         SPI_HandleTypeDef, std::uint8_t,
         __Internal::__SpiTransmitOperation, UniqueTagT,
         HAL_SPI_RegisterCallback, HAL_SPI_UnRegisterCallback,
-        HAL_SPI_TX_COMPLETE_CB_ID
+        HAL_SPI_TX_COMPLETE_CB_ID, &HAL_SPI_ErrorCallback, SpiTerminalIdsT
     >;
     using ReceiveT = __Internal::__AsyncTransfer<
         SPI_HandleTypeDef, std::uint8_t,
         __Internal::__SpiReceiveOperation, UniqueTagT,
         HAL_SPI_RegisterCallback, HAL_SPI_UnRegisterCallback,
-        HAL_SPI_RX_COMPLETE_CB_ID
+        HAL_SPI_RX_COMPLETE_CB_ID, &HAL_SPI_ErrorCallback, SpiTerminalIdsT
     >;
     using TransmitReceiveT = __Internal::__AsyncTransfer<
         SPI_HandleTypeDef, std::uint8_t,
         __Internal::__SpiTransmitReceiveOperation, UniqueTagT,
         HAL_SPI_RegisterCallback, HAL_SPI_UnRegisterCallback,
-        HAL_SPI_TX_RX_COMPLETE_CB_ID
+        HAL_SPI_TX_RX_COMPLETE_CB_ID, &HAL_SPI_ErrorCallback, SpiTerminalIdsT
     >;
 public:
 
@@ -352,7 +361,7 @@ public:
     ) noexcept
     requires (!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
     {
-        return m_receive.template Start<RxWorkingModeT>(
+        return m_receive.template StartReceive<RxWorkingModeT>(
             std::forward<decltype(rx_message)>(rx_message),
             std::move(complete_callback)
         );
@@ -410,7 +419,7 @@ public:
     ) noexcept
     requires (!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
     {
-        return m_transmit.template Start<TxWorkingModeT>(
+        return m_transmit.template StartTransmit<TxWorkingModeT>(
             std::forward<decltype(tx_message)>(tx_message),
             std::move(complete_callback)
         );
@@ -488,7 +497,9 @@ public:
     ) noexcept
     requires (!std::same_as<TxRxWorkingModeT, WorkingMode::Blocking>)
     {
-        return m_transmit_receive.template Start<TxRxWorkingModeT>(
+        return m_transmit_receive.template StartTransmitReceive<
+            TxRxWorkingModeT
+        >(
             std::forward<decltype(tx_message)>(tx_message),
             std::forward<decltype(rx_message)>(rx_message),
             std::move(complete_callback)

@@ -182,8 +182,14 @@ struct __UartReceiveOperation {
  * @note The completion callback runs in the peripheral interrupt and cannot
  *       start the next transfer; sequence transfers from task context.
  * @note A non-blocking call returns false when a transfer is already running,
- *       when another object on this peripheral owns the completion slot, or
- *       when HAL refused to start.
+ *       when another object owns this peripheral's completion slot - a second
+ *       wrapper over one handle, whatever tag it carries - or when HAL refused
+ *       to start.
+ * @note A transfer HAL ends with an error or an abort frees its slot without
+ *       running the completion handler, so the next call is accepted. Hearing
+ *       about the failure stays with your own error callback.
+ * @note A receive buffer must be writable. A const one is a compile error,
+ *       because the hardware stores into it.
  *
  * @example Usage:
  * @code {.cpp}
@@ -223,17 +229,23 @@ struct __UartReceiveOperation {
  */
 template <IsWorkingMode WorkingModeT, __Internal::__IsUniqueTag UniqueTagT>
 class Uart {
+    using UartTerminalIdsT = __Internal::__TransferTerminalIds<
+        HAL_UART_ERROR_CB_ID,
+        HAL_UART_ABORT_COMPLETE_CB_ID,
+        HAL_UART_ABORT_TRANSMIT_COMPLETE_CB_ID,
+        HAL_UART_ABORT_RECEIVE_COMPLETE_CB_ID
+    >;
     using TransmitT = __Internal::__AsyncTransfer<
         UART_HandleTypeDef, char,
         __Internal::__UartTransmitOperation, UniqueTagT,
         HAL_UART_RegisterCallback, HAL_UART_UnRegisterCallback,
-        HAL_UART_TX_COMPLETE_CB_ID
+        HAL_UART_TX_COMPLETE_CB_ID, &HAL_UART_ErrorCallback, UartTerminalIdsT
     >;
     using ReceiveT = __Internal::__AsyncTransfer<
         UART_HandleTypeDef, char,
         __Internal::__UartReceiveOperation, UniqueTagT,
         HAL_UART_RegisterCallback, HAL_UART_UnRegisterCallback,
-        HAL_UART_RX_COMPLETE_CB_ID
+        HAL_UART_RX_COMPLETE_CB_ID, &HAL_UART_ErrorCallback, UartTerminalIdsT
     >;
 public:
 
@@ -328,7 +340,7 @@ public:
     ) noexcept
     requires (!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
     {
-        return m_receive.template Start<RxWorkingModeT>(
+        return m_receive.template StartReceive<RxWorkingModeT>(
             std::forward<decltype(rx_message)>(rx_message),
             std::move(complete_callback)
         );
@@ -388,7 +400,7 @@ public:
     ) noexcept
     requires (!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
     {
-        return m_transmit.template Start<TxWorkingModeT>(
+        return m_transmit.template StartTransmit<TxWorkingModeT>(
             std::forward<decltype(tx_message)>(tx_message),
             std::move(complete_callback)
         );
