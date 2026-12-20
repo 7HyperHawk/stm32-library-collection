@@ -292,7 +292,7 @@ struct __TransferTerminalIds { };
  *                        application overriding it still runs.
  * @tparam TerminalIdsT   __TransferTerminalIds of this handle, so that an
  *                        error or abort releases the slot.
- * @tparam OperationArgsT Arguments Start forwards to the entry points, for
+ * @tparam OperationArgsT Arguments the start functions forward to HAL, for
  *                        example the I2C addresses. Empty when the buffers and
  *                        the length are all the operation takes.
  *
