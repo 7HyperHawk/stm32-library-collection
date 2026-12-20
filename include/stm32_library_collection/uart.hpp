@@ -97,6 +97,76 @@ concept IsUartTimeout =
 template <typename T>
 concept IsUartMessage = __Internal::__IsMessage<T, char>;
 
+namespace __Internal {
+
+/**
+ * @struct __UartTransmitOperation, HAL transmit entry points for one buffer.
+ */
+struct __UartTransmitOperation {
+    static auto Interrupt(
+        UART_HandleTypeDef& handle,
+        char* tx_data,
+        [[maybe_unused]] char* rx_data,
+        std::uint16_t size
+    ) noexcept
+    {
+        return HAL_OK == HAL_UART_Transmit_IT(
+            &handle,
+            reinterpret_cast<std::uint8_t*>(tx_data),
+            size
+        );
+    }
+
+    static auto Dma(
+        UART_HandleTypeDef& handle,
+        char* tx_data,
+        [[maybe_unused]] char* rx_data,
+        std::uint16_t size
+    ) noexcept
+    {
+        return HAL_OK == HAL_UART_Transmit_DMA(
+            &handle,
+            reinterpret_cast<std::uint8_t*>(tx_data),
+            size
+        );
+    }
+};
+
+/**
+ * @struct __UartReceiveOperation, HAL receive entry points for one buffer.
+ */
+struct __UartReceiveOperation {
+    static auto Interrupt(
+        UART_HandleTypeDef& handle,
+        [[maybe_unused]] char* tx_data,
+        char* rx_data,
+        std::uint16_t size
+    ) noexcept
+    {
+        return HAL_OK == HAL_UART_Receive_IT(
+            &handle,
+            reinterpret_cast<std::uint8_t*>(rx_data),
+            size
+        );
+    }
+
+    static auto Dma(
+        UART_HandleTypeDef& handle,
+        [[maybe_unused]] char* tx_data,
+        char* rx_data,
+        std::uint16_t size
+    ) noexcept
+    {
+        return HAL_OK == HAL_UART_Receive_DMA(
+            &handle,
+            reinterpret_cast<std::uint8_t*>(rx_data),
+            size
+        );
+    }
+};
+
+} /* namespace __Internal */
+
 /**
  * @class Uart, A class to manage UART functionality on STM32 microcontrollers.
  * 
@@ -106,6 +176,14 @@ concept IsUartMessage = __Internal::__IsMessage<T, char>;
  *                              UniqueTagT must be STM32_UNIQUE_TAG.
  *
  * @note Uart class is non-copyable and non-movable.
+ *
+ * @note Buffers for a non-blocking transfer must be named objects: the
+ *       peripheral keeps using them after the call returns.
+ * @note The completion callback runs in the peripheral interrupt and cannot
+ *       start the next transfer; sequence transfers from task context.
+ * @note A non-blocking call returns false when a transfer is already running,
+ *       when another object on this peripheral owns the completion slot, or
+ *       when HAL refused to start.
  *
  * @example Usage:
  * @code {.cpp}
@@ -145,13 +223,17 @@ concept IsUartMessage = __Internal::__IsMessage<T, char>;
  */
 template <IsWorkingMode WorkingModeT, __Internal::__IsUniqueTag UniqueTagT>
 class Uart {
-    using TransmitCompleteCallbackT = __Internal::__CallbackManager<
-        UART_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
-        HAL_UART_RegisterCallback, HAL_UART_UnRegisterCallback, HAL_UART_TX_COMPLETE_CB_ID
+    using TransmitT = __Internal::__AsyncTransfer<
+        UART_HandleTypeDef, char,
+        __Internal::__UartTransmitOperation, UniqueTagT,
+        HAL_UART_RegisterCallback, HAL_UART_UnRegisterCallback,
+        HAL_UART_TX_COMPLETE_CB_ID
     >;
-    using ReceiveCompleteCallbackT = __Internal::__CallbackManager<
-        UART_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
-        HAL_UART_RegisterCallback, HAL_UART_UnRegisterCallback, HAL_UART_RX_COMPLETE_CB_ID
+    using ReceiveT = __Internal::__AsyncTransfer<
+        UART_HandleTypeDef, char,
+        __Internal::__UartReceiveOperation, UniqueTagT,
+        HAL_UART_RegisterCallback, HAL_UART_UnRegisterCallback,
+        HAL_UART_RX_COMPLETE_CB_ID
     >;
 public:
 
@@ -159,11 +241,13 @@ public:
      * @brief Construct Uart class.
      * 
      * @param handle        Reference to the UART handle.
+     * 
+     * @note HAL callbacks are automatically registered via RAII.
      */
     explicit Uart(UART_HandleTypeDef& handle) noexcept
       : m_handle{handle},
-        m_transmit_complete_callback{handle},
-        m_receive_complete_callback{handle}
+        m_transmit{handle},
+        m_receive{handle}
     { }
 
     /**
@@ -239,32 +323,15 @@ public:
         IsWorkingMode RxWorkingModeT = WorkingModeT
     >
     bool ReceiveTo(
-        IsUartMessage auto& rx_message,
+        IsUartMessage auto&& rx_message,
         CallbackT&& complete_callback = [](){}
     ) noexcept
     requires (!std::same_as<RxWorkingModeT, WorkingMode::Blocking>)
     {
-        HAL_StatusTypeDef status = HAL_ERROR;
-        if constexpr (std::same_as<RxWorkingModeT, WorkingMode::Interrupt>){
-            status = HAL_UART_Receive_IT(
-                &m_handle,
-                reinterpret_cast<std::uint8_t*>(std::ranges::data(rx_message)),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
-            );
-        } else if constexpr (std::same_as<RxWorkingModeT, WorkingMode::DMA>){
-            status = HAL_UART_Receive_DMA(
-                &m_handle,
-                reinterpret_cast<std::uint8_t*>(std::ranges::data(rx_message)),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(rx_message))
-            );
-        }
-        const bool started = (HAL_OK == status);
-        if (started){
-            m_receive_complete_callback.Set(
-                std::move(complete_callback)
-            );
-        }
-        return started;
+        return m_receive.template Start<RxWorkingModeT>(
+            std::forward<decltype(rx_message)>(rx_message),
+            std::move(complete_callback)
+        );
     }
 
     /**
@@ -316,42 +383,21 @@ public:
         IsWorkingMode TxWorkingModeT = WorkingModeT
     >
     bool Transmit(
-        const IsUartMessage auto& tx_message,
+        IsUartMessage auto&& tx_message,
         CallbackT&& complete_callback = [](){}
     ) noexcept
     requires (!std::same_as<TxWorkingModeT, WorkingMode::Blocking>)
     {
-        HAL_StatusTypeDef status = HAL_ERROR;
-        if constexpr (std::same_as<TxWorkingModeT, WorkingMode::Interrupt>){
-            status = HAL_UART_Transmit_IT(
-                &m_handle,
-                reinterpret_cast<std::uint8_t*>(
-                    const_cast<char *>(std::ranges::data(tx_message))
-                ),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
-            );
-        } else if constexpr (std::same_as<TxWorkingModeT, WorkingMode::DMA>){
-            status = HAL_UART_Transmit_DMA(
-                &m_handle,
-                reinterpret_cast<std::uint8_t*>(
-                    const_cast<char *>(std::ranges::data(tx_message))
-                ),
-                __Internal::__ClampMessageLength<std::uint16_t>(std::ranges::size(tx_message))
-            );
-        }
-        const bool started = (HAL_OK == status);
-        if (started){
-            m_transmit_complete_callback.Set(
-                std::move(complete_callback)
-            );
-        }
-        return started;
+        return m_transmit.template Start<TxWorkingModeT>(
+            std::forward<decltype(tx_message)>(tx_message),
+            std::move(complete_callback)
+        );
     }
 
 private:
     UART_HandleTypeDef& m_handle;
-    TransmitCompleteCallbackT m_transmit_complete_callback;
-    ReceiveCompleteCallbackT m_receive_complete_callback;
+    TransmitT m_transmit;
+    ReceiveT m_receive;
 };
 
 } /* namespace STM32 */

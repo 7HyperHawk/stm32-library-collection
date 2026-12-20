@@ -2,6 +2,9 @@
 
 ## Next Release
 
++ **[BUGFIX]** Spi, Uart, I2c: Install the completion callback before starting the transfer.
+
++ **[ENHANCEMENT]** Spi, Uart, I2c: Report a failed HAL registration, reject a temporary buffer at compile time, and refuse a second object on the same completion slot.
 
 + **[DOCUMENTATION]** Libs: Scope __CallbackManager to non-transfer events in its example, and point buffer transfers at __AsyncTransfer.
 
