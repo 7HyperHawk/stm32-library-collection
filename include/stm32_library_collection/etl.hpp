@@ -60,7 +60,9 @@ namespace __Internal {
 /**
  * @brief __EtlFailSafe, The built-in destination of an ETL violation.
  *
- * Spins until the watchdog resets the card.
+ * Spins forever, so the operation stops here. This header starts no watchdog:
+ * recovery belongs to the board policy, which needs either a watchdog of its
+ * own or a peer that notices this card went quiet.
  *
  * @param[in] exception The violation.
  *
@@ -80,7 +82,10 @@ namespace __Internal {
  * @brief Init, Route ETL violations to the built-in fail-safe.
  *
  * Call once at start-up, before the first task runs. Until then a violation
- * reaches `assert(false)`, which NDEBUG removes: the operation carries on.
+ * reaches ETL's default handler, which is `assert(false)`: with NDEBUG the
+ * check is compiled out and the operation carries on with a violated
+ * invariant, and without it the C library asserts into `_exit`. Neither is a
+ * policy anyone chose, so this call is not optional.
  */
 inline void Init() noexcept
 {
