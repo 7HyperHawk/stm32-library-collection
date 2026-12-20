@@ -22,6 +22,7 @@ set(STM32LibraryCollection_ETL_DIR
 )
 
 set(STM32LibraryCollection_HEADER_FILES
+    ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__async_transfer.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__callback_manager.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__constant.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__inplace_function.hpp

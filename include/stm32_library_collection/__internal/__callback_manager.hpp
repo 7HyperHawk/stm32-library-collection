@@ -34,58 +34,65 @@ namespace __Internal {
  * @tparam HalCallbackIdV          HAL callback ID constant (e.g., HAL_UART_TX_COMPLETE_CB_ID).
  * 
  * @note This is an internal class. Do not use directly in application code.
- * 
+ *
+ * @warning Use it for events that are not transfers (error, half-complete,
+ *         abort, timer capture). A buffer transfer needs __AsyncTransfer,
+ *         which also claims the slot and installs the callback before HAL is
+ *         asked to start. Registering a completion id here instead would
+ *         silently take that slot from a peripheral object.
+ *
  * @example Usage Pattern:
- * 
+ *
  * @code {.cpp}
  * template <IsWorkingMode WorkingModeT, __Internal::__IsUniqueTag UniqueTagT>
  * class MyPeripheral {
- *     // Define auto-registering callbacks - each on its own line for unique types
- *     using TransmitCompleteCallbackT = __Internal::__CallbackManager<
+ *     // Auto-registering event callbacks - independent static storage per
+ *     // combination of template parameters.
+ *     using ErrorCallbackT = __Internal::__CallbackManager<
  *         HAL_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
- *         HAL_XXX_RegisterCallback, HAL_XXX_UnRegisterCallback, HAL_XXX_TX_COMPLETE_CB_ID
+ *         HAL_XXX_RegisterCallback, HAL_XXX_UnRegisterCallback,
+ *         HAL_XXX_ERROR_CB_ID
  *     >;
- *     using ReceiveCompleteCallbackT = __Internal::__CallbackManager<
+ *     using HalfCompleteCallbackT = __Internal::__CallbackManager<
  *         HAL_HandleTypeDef, UniqueTagT, STM32_UNIQUE_TAG,
- *         HAL_XXX_RegisterCallback, HAL_XXX_UnRegisterCallback, HAL_XXX_RX_COMPLETE_CB_ID
+ *         HAL_XXX_RegisterCallback, HAL_XXX_UnRegisterCallback,
+ *         HAL_XXX_RX_HALF_COMPLETE_CB_ID
  *     >;
- * 
- *     TransmitCompleteCallbackT m_transmit_complete_callback;  // Member - auto registers/unregisters
- *     ReceiveCompleteCallbackT m_receive_complete_callback;
- * 
+ *
+ *     ErrorCallbackT m_error_callback;          // Member - auto registers
+ *     HalfCompleteCallbackT m_half_callback;    // and unregisters
+ *
  * public:
- * 
+ *
  *     // Constructor just initializes callback members - no manual HAL calls!
  *     explicit MyPeripheral(HAL_HandleTypeDef& handle) noexcept
  *       : m_handle{handle},
- *         m_transmit_complete_callback{handle},
- *         m_receive_complete_callback{handle}
+ *         m_error_callback{handle},
+ *         m_half_callback{handle}
  *     { }
- * 
+ *
  *     // Destructor is trivial - RAII handles cleanup!
  *     ~MyPeripheral() = default;
- * 
- *     bool Transmit(const auto& data, CallbackT&& callback = [](){})
+ *
+ *     // Events are stored, not started: there is no buffer and no transfer to
+ *     // claim here. Set() replaces the previous handler.
+ *     void SetErrorHandler(CallbackT&& callback) noexcept
  *     {
- *         // Start the transfer first; store the callback only on success so an
- *         // ongoing operation keeps its own callback if the start fails (e.g., HAL_BUSY).
- *         if (HAL_OK != HAL_XXX_Transmit_IT(&m_handle, data.data(), data.size())){
- *             return false;
- *         }
- *         m_transmit_complete_callback.Set(std::move(callback));
- *         return true;
+ *         m_error_callback.Set(std::move(callback));
  *     }
- * 
- *     bool ReceiveTo(auto& buffer, CallbackT&& callback = [](){})
- *     {
- *         // Same pattern: start first, store callback only on success.
- *         if (HAL_OK != HAL_XXX_Receive_IT(&m_handle, buffer.data(), buffer.size())){
- *             return false;
- *         }
- *         m_receive_complete_callback.Set(std::move(callback));
- *         return true;
- *     }
- * 
+ *
+ *     // A transfer of a buffer is a different question, and it belongs to
+ *     // __AsyncTransfer:
+ *     //
+ *     //     using TransmitT = __Internal::__AsyncTransfer<
+ *     //         HAL_HandleTypeDef, std::uint8_t, TransmitOpT, UniqueTagT,
+ *     //         HAL_XXX_RegisterCallback, HAL_XXX_UnRegisterCallback,
+ *     //         HAL_XXX_TX_COMPLETE_CB_ID>;
+ *     //
+ *     //     return m_transmit.template Start<WorkingModeT>(
+ *     //         buffer, std::move(complete_callback)
+ *     //     );
+ *
  * private:
  *     HAL_HandleTypeDef& m_handle;
  * };

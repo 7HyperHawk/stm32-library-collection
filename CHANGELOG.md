@@ -3,6 +3,10 @@
 ## Next Release
 
 
++ **[DOCUMENTATION]** Libs: Scope __CallbackManager to non-transfer events in its example, and point buffer transfers at __AsyncTransfer.
+
++ **[ENHANCEMENT]** Libs: Add __AsyncTransfer, holding one non-blocking transfer end to end.
+
  **[ENHANCEMENT]** Libs: Remove crc16.hpp, since its functionality is now provided by the bundled ETL.
 
 + **[ENHANCEMENT]** Libs: Bundle the Embedded Template Library as the External/etl submodule and distribute it through the CMake interface target.
