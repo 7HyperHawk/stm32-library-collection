@@ -4,6 +4,20 @@
 
 + **[ENHANCEMENT]** Exti: Add Exti class to capture external interrupts and invoke user callbacks.
 
++ **[BUGFIX]** Libs, Spi, Uart, I2c: Address Copilot code review findings by claiming one completion slot per handle and callback id whatever tag a wrapper carries, releasing that slot when HAL reports an error or an abort, handing a half duplex buffer to HAL in the position its operation uses, and rejecting a receive buffer whose elements are const.
+
++ **[BUGFIX]** Spi, Uart, I2c: Install the completion callback before starting the transfer.
+
++ **[ENHANCEMENT]** Spi, Uart, I2c: Report a failed HAL registration, reject a temporary buffer at compile time, and refuse a second object on the same completion slot.
+
++ **[DOCUMENTATION]** Libs: Scope __CallbackManager to non-transfer events in its example, and point buffer transfers at __AsyncTransfer.
+
++ **[ENHANCEMENT]** Libs: Add __AsyncTransfer, holding one non-blocking transfer end to end.
+
++ **[ENHANCEMENT]** Libs: Remove crc16.hpp, since its functionality is now provided by the bundled ETL.
+
++ **[ENHANCEMENT]** Libs: Bundle the Embedded Template Library as the External/etl submodule and distribute it through the CMake interface target.
+
 + **[DOCUMENTATION]** Docs: Remove checklist from pull request template.
 
 + **[ENHANCEMENT]** Libs: Apply snake_case naming convention to files and folders.

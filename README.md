@@ -10,6 +10,8 @@ Useful, header-only C++ library collection for STM32 microcontrollers.
 
 + Provide wrapper classes over STM32 HAL drivers.
 
++ Ship the [Embedded Template Library](https://www.etlcpp.com) (ETL) with those wrappers, so fixed-capacity containers, queues, CRCs and RTOS-aware locks come with no second dependency and nothing on the heap. See [ETL](#embedded-template-library-etl).
+
 ## Getting Started
 
 1. **Install STM32CubeMX**
@@ -107,6 +109,32 @@ Useful, header-only C++ library collection for STM32 microcontrollers.
     #include "stm32_library_collection/timer.hpp"
     ```
 
+## Embedded Template Library (ETL)
+
+This collection carries [ETL](https://github.com/ETLCPP/etl) as the [`External/etl`](External/etl) submodule and puts it on your include path through `STM32::LibraryCollection`. Nothing else here needs it to compile. ETL is header-only and keeps its own `etl::` namespace, so use it as ETL's own documentation describes: `etl::vector`, `etl::string`, `etl::queue_spsc_atomic` for an ISR-to-task hand-off, `etl::crc16_modbus`, `etl::mutex`. A checkout made before ETL was added needs `git submodule update --init --recursive`.
+
+### Violations
+
+`stm32_library_collection/etl.hpp` routes a violation to your code:
+
+```cpp
+#include "stm32_library_collection/etl.hpp"
+
+void HandleEtlViolation(const etl::exception& exception) noexcept
+{
+    // Application policy.
+}
+
+int main()
+{
+    HAL_Init();
+    SystemClock_Config();
+
+    // Before the first task runs, not from a namespace or static initializer.
+    STM32::Etl::SetAssertHandler(&HandleEtlViolation);
+}
+```
+
 ## Notes
 
 + To prevent your existing code from being overwritten when regenerating code, write your code between the `USER CODE BEGIN` and `USER CODE END` sections.
@@ -116,3 +144,5 @@ Useful, header-only C++ library collection for STM32 microcontrollers.
 ## License
 
 Licensed under the GNU LGPL version 3. See the COPYING.LESSER file for details.
+
+The bundled [ETL](https://www.etlcpp.com) sources under [`External/etl`](External/etl) are licensed under the MIT license; their notice is retained in `External/etl/LICENSE`.
