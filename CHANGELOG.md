@@ -2,6 +2,8 @@
 
 ## Next Release
 
++ **[ENHANCEMENT]** Exti: Add Exti class to capture external interrupts and invoke user callbacks.
+
 + **[BUGFIX]** Libs, Spi, Uart, I2c: Address Copilot code review findings by claiming one completion slot per handle and callback id whatever tag a wrapper carries, releasing that slot when HAL reports an error or an abort, handing a half duplex buffer to HAL in the position its operation uses, and rejecting a receive buffer whose elements are const.
 
 + **[BUGFIX]** Spi, Uart, I2c: Install the completion callback before starting the transfer.
