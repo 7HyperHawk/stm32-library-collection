@@ -59,7 +59,7 @@ public:
     /**
      * @brief Default constructor, creates an empty (null) function.
      */
-    __InplaceFunction() noexcept = default;
+    constexpr __InplaceFunction() noexcept = default;
 
     /**
      * @brief Construct from nullptr.

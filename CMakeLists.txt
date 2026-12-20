@@ -17,7 +17,12 @@ set(STM32LibraryCollection_INCLUDE_DIR
     ${STM32LibraryCollection_SOURCE_DIR}/include/stm32_library_collection
 )
 
+set(STM32LibraryCollection_ETL_DIR
+    ${STM32LibraryCollection_SOURCE_DIR}/External/etl
+)
+
 set(STM32LibraryCollection_HEADER_FILES
+    ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__async_transfer.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__callback_manager.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__constant.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__inplace_function.hpp
@@ -27,8 +32,8 @@ set(STM32LibraryCollection_HEADER_FILES
     ${STM32LibraryCollection_INCLUDE_DIR}/__internal/__utility.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/adc.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/config.hpp
-    ${STM32LibraryCollection_INCLUDE_DIR}/crc16.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/dac.hpp
+    ${STM32LibraryCollection_INCLUDE_DIR}/etl.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/gpio.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/hcsr04.hpp
     ${STM32LibraryCollection_INCLUDE_DIR}/i2c.hpp
@@ -49,8 +54,66 @@ include(GNUInstallDirs)
 target_include_directories(STM32LibraryCollection
     INTERFACE
         $<BUILD_INTERFACE:${STM32LibraryCollection_INCLUDE_DIR}>
+        $<BUILD_INTERFACE:${STM32LibraryCollection_ETL_DIR}/include>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
+
+set(STM32LibraryCollection_ETL_TARGET_OS "CMSIS_OS2" CACHE STRING
+    "Operating system behind etl::mutex: CMSIS_OS2, FREERTOS, THREADX, NONE or AUTO."
+)
+
+set_property(CACHE STM32LibraryCollection_ETL_TARGET_OS PROPERTY STRINGS
+    CMSIS_OS2
+    FREERTOS
+    THREADX
+    NONE
+    AUTO
+)
+
+if(NOT EXISTS ${STM32LibraryCollection_ETL_DIR}/include/etl/platform.h)
+    message(FATAL_ERROR
+        "ETL is missing from ${STM32LibraryCollection_ETL_DIR}.\n"
+        "It is a submodule of this collection; populate it with\n"
+        "    git submodule update --init --recursive\n"
+        "before configuring."
+    )
+endif()
+
+set(STM32LibraryCollection_ETL_DEFINES
+    ETL_NO_STL
+    ETL_FORCE_STD_INITIALIZER_LIST
+    ETL_USE_ASSERT_FUNCTION
+)
+
+if(STM32LibraryCollection_ETL_TARGET_OS STREQUAL "AUTO")
+elseif(STM32LibraryCollection_ETL_TARGET_OS STREQUAL "NONE")
+    list(APPEND STM32LibraryCollection_ETL_DEFINES ETL_TARGET_OS_NONE)
+elseif(STM32LibraryCollection_ETL_TARGET_OS MATCHES "^(CMSIS_OS2|FREERTOS|THREADX)$")
+    list(APPEND
+        STM32LibraryCollection_ETL_DEFINES
+        ETL_TARGET_OS_${STM32LibraryCollection_ETL_TARGET_OS}
+    )
+else()
+    message(FATAL_ERROR
+        "STM32LibraryCollection_ETL_TARGET_OS must be CMSIS_OS2, FREERTOS, "
+        "THREADX, NONE or AUTO, got '${STM32LibraryCollection_ETL_TARGET_OS}'."
+    )
+endif()
+
+target_compile_definitions(STM32LibraryCollection
+    INTERFACE ${STM32LibraryCollection_ETL_DEFINES}
+)
+
+set_property(TARGET STM32LibraryCollection APPEND PROPERTY
+    INTERFACE_SYSTEM_INCLUDE_DIRECTORIES
+        $<BUILD_INTERFACE:${STM32LibraryCollection_ETL_DIR}/include>
+)
+
+string(JOIN " " STM32LibraryCollection_ETL_DEFINES_TEXT
+    ${STM32LibraryCollection_ETL_DEFINES}
+)
+
+message(STATUS "STM32LibraryCollection ETL defines: ${STM32LibraryCollection_ETL_DEFINES_TEXT}")
 
 set_target_properties(STM32LibraryCollection PROPERTIES
     CXX_STANDARD 23
@@ -77,6 +140,15 @@ install(
         headers
     LIBRARY DESTINATION
         ${CMAKE_INSTALL_LIBDIR}/STM32LibraryCollection
+    COMPONENT
+        Library
+)
+
+install(
+    DIRECTORY
+        ${STM32LibraryCollection_ETL_DIR}/include/etl
+    DESTINATION
+        ${CMAKE_INSTALL_INCLUDEDIR}
     COMPONENT
         Library
 )
